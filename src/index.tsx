@@ -8267,6 +8267,22 @@ async function libRequest(
   }
 }
 
+/** 库条目名称必填校验（boss 2026-11-28：避免漏填名称被静默兜底成「未命名xxx」）。
+ *  空名时写 libs.msg（红色错误提示，三处库页面共用渲染点）+ 重绘，返回 false。
+ */
+function requireLibName(raw: string, label: string): string | null {
+  const name = String(raw || "").trim();
+  if (!name) {
+    settingsState.libs.msg = "请填写" + label + "名称后再保存";
+    settingsState.libs.msgKind = "error";
+    settingsRenderPanel();
+    return null;
+  }
+  settingsState.libs.msg = "";
+  settingsState.libs.msgKind = "info";
+  return name;
+}
+
 /** 只拉策略库三件套（写操作后刷新用）。
  *
  *  为什么不复用 loadEffectiveConfigIntoSettings：那会把整份 config 重拉一遍， *  连带重置 draft 之外的一堆状态（keyTs/conflictNote 等），而这里只想刷新
@@ -10912,8 +10928,10 @@ function renderScheduleCard(
           "data-qm-ts-save": id,
           disabled: !!ctx.busy,
           onClick: () => {
+            const name = requireLibName(d.name, "时间策略");
+            if (!name) return;
             const payload = {
-              name: String(d.name || "").trim() || "未命名策略",
+              name,
               start: String(d.start || "00:00"),
               end: String(d.end || "23:59"),
               param_set_id: String(d.param_set_id || ""),
@@ -11210,8 +11228,10 @@ function renderParamSetEditor(
         "data-qm-ps-save": d.id || "new",
         disabled: !!settingsState.libs.busy,
         onClick: () => {
+          const name = requireLibName(paramSetDraft && paramSetDraft.name, "参数组");
+          if (!name) return;
           const payload: any = {
-            name: String(paramSetDraft && paramSetDraft.name || "").trim() || "未命名参数组",
+            name,
             params: {
               mode: d.mode, model_id: d.model_id,
               template_id: d.template_id,
@@ -11463,8 +11483,10 @@ function notifyProfilesBody(R: any): any[] {
             "data-qm-np-save": id,
             disabled: !!lib.busy,
             onClick: () => {
+              const name = requireLibName(d.name, "通知配置");
+              if (!name) return;
               const payload: any = {
-                name: String(d.name || "").trim() || "未命名通知配置",
+                name,
                 channels: { pc: d.pc || "off", bg: d.bg || "off" },
               };
               if (d.id) payload.id = d.id;
@@ -11567,8 +11589,10 @@ function notifyProfilesBody(R: any): any[] {
           key: "s", type: "button", className: "qm-set-btn qm-set-btnprimary",
           "data-qm-np-save": "new", disabled: !!lib.busy,
           onClick: () => {
+            const name = requireLibName(d.name, "通知配置");
+            if (!name) return;
             const payload = {
-              name: String(d.name || "").trim() || "未命名通知配置",
+              name,
               channels: { pc: d.pc || "off", bg: d.bg || "off" },
             };
             void (async () => {
