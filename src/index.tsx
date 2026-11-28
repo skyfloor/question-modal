@@ -349,6 +349,13 @@ function injectStyles(): void {
       "padding:7px 10px;border-radius:8px;border:1px solid transparent;",
       "background:var(--app-bg-elevated,#fff);color:var(--app-text-primary,#1e293b);outline:none;resize:vertical}",
       ".qm-set-input:focus,.qm-set-textarea:focus{border-color:var(--app-accent, #ff7f16)}",
+      // 编辑态「名称」输入区（2026-11-28 boss 反馈：时间策略/参数组/通知配置
+      // 的编辑态名称输入框边框透明、无标签，看着像静态标题，用户忽略可改名）。
+      // 常显浅边框 + 「名称」小标签 + 聚焦高亮，一眼可辨「这里能自定义名称」。
+      ".qm-set-namefield{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}",
+      ".qm-set-namefield>label{flex:0 0 auto;font-size:11px;color:var(--app-accent,#3b82f6);font-weight:600}",
+      ".qm-set-namefield .qm-set-input{border:1px solid var(--app-border-subtle,#d7dce3);background:var(--app-bg-elevated,#fff)}",
+      ".qm-set-namefield .qm-set-input:focus{border-color:var(--app-accent,#3b82f6)}",
       ".qm-set-editorbtns{display:flex;gap:8px;margin-top:4px}",
       // ── 缓存清理 ──
       ".qm-set-cachehint{font-size:11px;line-height:1.5;color:var(--app-text-tertiary,#86909c);margin:0 0 8px}",
@@ -9057,6 +9064,21 @@ function cfgDiscard(): void {
   settingsState.saveMsg = "";
 }
 
+/** 关闭面板时清掉所有「编辑态 / 未保存新建」草稿（boss 2026-11-28 反馈）。
+ *  这些是模块级变量，之前 onClose 只清 cfgDirty 草稿，导致：
+ *  ① 编辑已有条目点 ✕ 后重开仍停在编辑态；
+ *  ② 新建条目没保存点 ✕ 后重开仍是新建卡片（未丢弃）。
+ *  关闭 = 放弃所有未保存的编辑/新建，重开一律回到正常查看态。
+ */
+function cfgResetEditors(): void {
+  settingsState.schedEdit = "";
+  settingsState.schedDraft = null;
+  paramSetDraft = null;
+  notifyProfileDraft = null;
+  settingsState.tplEdit = null;
+  settingsState.delConfirm = null;
+}
+
 // ── 提示词页的模板 CRUD ──────────────────────────────────────────────
 //
 // The tab used to render three dead buttons (no onClick) over a hard-coded
@@ -9498,6 +9520,9 @@ function settingsRenderPanel(): void {
       }
       settingsState.visible = false;
       settingsState.saveMsg = "";
+      // 2026-11-28：关闭面板 = 放弃所有未保存的编辑/新建草稿，
+      // 重开一律回到正常查看态（编辑态/新建卡片不跨面板生命周期残留）。
+      cfgResetEditors();
       // 2026-11-25：备份页瞬时提示不能跨面板生命周期残留（boss 反馈
       // 「关 UI 也不消失」）。关闭时清消息 + 撤销自动清除定时器。
       cfgBackupSetMsg("", "info");
@@ -10832,7 +10857,8 @@ function renderScheduleCard(
     return R.createElement("div", editProps,
       R.createElement("div", { className: "qm-set-tstop" }, [
         R.createElement("span", { className: "qm-set-tsidx" }, String(idx + 1)),
-        R.createElement("span", { className: "qm-set-tsname", style: { flex: "1 1 auto" } },
+        R.createElement("span", { className: "qm-set-tsname qm-set-namefield" },
+          R.createElement("label", { key: "nl" }, "名称"),
           R.createElement("input", {
             type: "text", value: String(d.name || ""),
             placeholder: "策略名称（如：夜间值守）",
@@ -11143,12 +11169,15 @@ function renderParamSetEditor(
 
   return R.createElement("div", { className: "qm-set-pmcard", key: "editor" }, [
     R.createElement("div", { className: "qm-set-pmhead", key: "h" }, [
-      R.createElement("input", {
-        key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
-        value: d.name, placeholder: "参数组名称（如：夜间全自动）",
-        "data-qm-ps-name": d.id || "new",
-        onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
-      }),
+      R.createElement("div", { key: "nf", className: "qm-set-namefield" }, [
+        R.createElement("label", { key: "nl" }, "名称"),
+        R.createElement("input", {
+          key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
+          value: d.name, placeholder: "参数组名称（如：夜间全自动）",
+          "data-qm-ps-name": d.id || "new",
+          onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
+        }),
+      ]),
     ]),
     R.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
       R.createElement("div", { className: "qm-set-pitem", key: "mode" }, [
@@ -11405,12 +11434,15 @@ function notifyProfilesBody(R: any): any[] {
       };
       cards.push(R.createElement("div", { className: "qm-set-pmcard", key: "ed" + i }, [
         R.createElement("div", { className: "qm-set-pmhead", key: "h" }, [
-          R.createElement("input", {
-            key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
-            value: d.name, placeholder: "配置名称（如：值班号通知）",
-            "data-qm-np-name": id,
-            onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
-          }),
+          R.createElement("div", { key: "nf", className: "qm-set-namefield" }, [
+            R.createElement("label", { key: "nl" }, "名称"),
+            R.createElement("input", {
+              key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
+              value: d.name, placeholder: "配置名称（如：值班号通知）",
+              "data-qm-np-name": id,
+              onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
+            }),
+          ]),
         ]),
         R.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
           R.createElement("div", { className: "qm-set-pitem", key: "pc" }, [
@@ -11509,12 +11541,15 @@ function notifyProfilesBody(R: any): any[] {
     };
     cards.push(R.createElement("div", { className: "qm-set-pmcard", key: "new" }, [
       R.createElement("div", { className: "qm-set-pmhead", key: "h" }, [
-        R.createElement("input", {
-          key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
-          value: d.name, placeholder: "配置名称（如：值班号通知）",
-          "data-qm-np-name": "new",
-          onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
-        }),
+        R.createElement("div", { key: "nf", className: "qm-set-namefield" }, [
+          R.createElement("label", { key: "nl" }, "名称"),
+          R.createElement("input", {
+            key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
+            value: d.name, placeholder: "配置名称（如：值班号通知）",
+            "data-qm-np-name": "new",
+            onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
+          }),
+        ]),
       ]),
       R.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
         R.createElement("div", { className: "qm-set-pitem", key: "pc" }, [
