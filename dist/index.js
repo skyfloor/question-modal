@@ -1736,10 +1736,12 @@ function il() {
       // 编辑态「名称」输入区（2026-11-28 boss 反馈：时间策略/参数组/通知配置
       // 的编辑态名称输入框边框透明、无标签，看着像静态标题，用户忽略可改名）。
       // 常显浅边框 + 「名称」小标签 + 聚焦高亮，一眼可辨「这里能自定义名称」。
-      ".qm-set-namefield{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}",
+      ".qm-set-namefield{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;flex:1 1 auto;min-width:0}",
       ".qm-set-namefield>label{flex:0 0 auto;font-size:11px;color:var(--app-accent,#3b82f6);font-weight:600}",
       ".qm-set-namefield .qm-set-input{border:1px solid var(--app-border-subtle,#d7dce3);background:var(--app-bg-elevated,#fff)}",
       ".qm-set-namefield .qm-set-input:focus{border-color:var(--app-accent,#3b82f6)}",
+      ".qm-set-nameerr{flex:0 0 100%;font-size:11px;line-height:1.4;color:#b3261e}",
+      ".qm-set-namefield .qm-set-input.qm-set-input-err{border-color:#b3261e}",
       ".qm-set-editorbtns{display:flex;gap:8px;margin-top:4px}",
       // ── 缓存清理 ──
       ".qm-set-cachehint{font-size:11px;line-height:1.5;color:var(--app-text-tertiary,#86909c);margin:0 0 8px}",
@@ -2620,12 +2622,12 @@ function El(t, e) {
                 return;
               }
               $ += S.decode(I, { stream: !0 });
-              let fe;
-              for (; (fe = $.indexOf(`
+              let ue;
+              for (; (ue = $.indexOf(`
 
 `)) >= 0; ) {
-                const J = $.slice(0, fe);
-                $ = $.slice(fe + 2), J.split(`
+                const J = $.slice(0, ue);
+                $ = $.slice(ue + 2), J.split(`
 `).forEach((R) => {
                   if (!R.startsWith("data: ")) return;
                   let H = null;
@@ -3272,14 +3274,14 @@ async function nr(t, e) {
       });
       if (o.ok) {
         const s = await o.json().catch(() => ({}));
-        return be(t), {
+        return he(t), {
           ok: !0,
           released: !0,
           reason: s && s.orphan ? "orphan" : "skipped"
         };
       }
       if (o.status === 404)
-        return be(t), { ok: !0, released: !1, reason: "gone" };
+        return he(t), { ok: !0, released: !1, reason: "gone" };
     } catch {
       return { ok: !1, released: !1, reason: "network" };
     }
@@ -3291,7 +3293,7 @@ async function nr(t, e) {
       );
       if (o.ok) {
         const s = await o.json().catch(() => ({})), d = s && typeof s.cancelled == "number" ? s.cancelled : 0;
-        return be(t), { ok: !0, released: d > 0, reason: d > 0 ? "cancelled" : "none" };
+        return he(t), { ok: !0, released: d > 0, reason: d > 0 ? "cancelled" : "none" };
       }
       return { ok: !1, released: !1, reason: "http " + o.status };
     } catch {
@@ -3349,7 +3351,7 @@ function Yl(t) {
     return !1;
   }
 }
-function be(t) {
+function he(t) {
   if (t)
     try {
       localStorage.removeItem(na + t);
@@ -3398,7 +3400,7 @@ function en(t) {
     const e = localStorage.getItem(na + t);
     if (!e) return null;
     const n = JSON.parse(e);
-    return !n || !n.request_id || n.tool_call_id !== t ? (be(t), null) : n;
+    return !n || !n.request_id || n.tool_call_id !== t ? (he(t), null) : n;
   } catch {
     return null;
   }
@@ -3721,7 +3723,7 @@ function lc(t) {
           e.createElement("span", { style: { fontWeight: 400 } }, _.models.length)
         ),
         _.models.map((I) => {
-          const fe = `${I.providerId}:${I.modelId}` === a;
+          const ue = `${I.providerId}:${I.modelId}` === a;
           return e.createElement(
             "div",
             {
@@ -3733,9 +3735,9 @@ function lc(t) {
                 padding: "6px 12px",
                 paddingLeft: 18,
                 cursor: "pointer",
-                borderLeft: "3px solid " + (fe ? "var(--app-accent, #ff7f16)" : "transparent"),
+                borderLeft: "3px solid " + (ue ? "var(--app-accent, #ff7f16)" : "transparent"),
                 borderBottom: "1px solid var(--app-border-subtle, rgba(127,127,127,0.12))",
-                background: fe ? "var(--app-accent-soft, rgba(22,119,255,0.10))" : "transparent"
+                background: ue ? "var(--app-accent-soft, rgba(22,119,255,0.10))" : "transparent"
               },
               onClick: () => {
                 r(`${I.providerId}:${I.modelId}`), d(!1);
@@ -4282,7 +4284,7 @@ function mc(t) {
 
 `))) : null
     );
-  const x = !!(a && (a.per_question || []).length), T = (I, fe, J) => e.createElement("button", {
+  const x = !!(a && (a.per_question || []).length), T = (I, ue, J) => e.createElement("button", {
     type: "button",
     style: {
       fontSize: 12,
@@ -4294,7 +4296,7 @@ function mc(t) {
       background: "linear-gradient(135deg, var(--app-accent, #ff7f16) 0%, var(--app-accent-active, #d96a10) 100%)",
       color: "var(--app-text-inverse, #fff)"
     },
-    onClick: fe
+    onClick: ue
   }, I), S = e.createElement(
     "div",
     {
@@ -4540,7 +4542,7 @@ function uc(t) {
     () => y && typeof y.visStep == "number" && y.visStep >= 0 ? y.visStep : 0
   ), [_, B] = e.useState(
     () => y && typeof y.slowAt == "number" ? y.slowAt : 0
-  ), [I, fe] = e.useState(
+  ), [I, ue] = e.useState(
     () => y && typeof y.slowStep == "number" ? y.slowStep : -1
   ), [J, R] = e.useState(
     () => !!(y && y.slowFired === !0)
@@ -4586,12 +4588,12 @@ function uc(t) {
     slow_question_sec: 60
   })), yo = e.useRef(la), Nr = (c) => {
     yo.current = c, bo(c);
-  }, ge = (c, p) => {
+  }, fe = (c, p) => {
     const h = la[c];
     return h ?? p;
   };
-  Rs = !!ge("fallback_title", !0);
-  const Cr = Math.max(30, Number(ge("wait_hint_sec", Xa)) || Xa), xo = "manual", [te, dn] = e.useState(xo), [ko, vo] = e.useState(""), [Tr, ca] = e.useState(""), [ad, wo] = e.useState(!1), [da, pa] = e.useState(!1), [ma, ua] = e.useState(!1), [qo, Eo] = e.useState([]), [zr, fa] = e.useState(!1), [pn, bt] = e.useState(null), [So, nt] = e.useState(""), [At, ga] = e.useState(!1), ha = e.useRef(null), ba = e.useRef(null), Ir = e.useRef(0);
+  Rs = !!fe("fallback_title", !0);
+  const Cr = Math.max(30, Number(fe("wait_hint_sec", Xa)) || Xa), xo = "manual", [te, dn] = e.useState(xo), [ko, vo] = e.useState(""), [Tr, ca] = e.useState(""), [ad, wo] = e.useState(!1), [da, pa] = e.useState(!1), [ma, ua] = e.useState(!1), [qo, Eo] = e.useState([]), [zr, fa] = e.useState(!1), [pn, bt] = e.useState(null), [So, nt] = e.useState(""), [At, ga] = e.useState(!1), ha = e.useRef(null), ba = e.useRef(null), Ir = e.useRef(0);
   e.useEffect(() => {
     At && (Ir.current = Date.now());
   }, [At]), e.useEffect(() => {
@@ -4805,7 +4807,7 @@ function uc(t) {
           answers: H,
           template_id: Ke.current,
           // b5：单题分析超时来自生效配置（后端会钳到 [30,600]）
-          timeout_sec: Number(ge("model_timeout_sec", 120)) || 120
+          timeout_sec: Number(fe("model_timeout_sec", 120)) || 120
         }),
         signal: h ? h.signal : void 0
       }), q = await m.json().catch(() => ({})), z = q && q.analysis || null, C = z && z.error || q && q.error || "";
@@ -4896,7 +4898,7 @@ function uc(t) {
       }), m;
     }), D("success", "已套用 AI 推荐（可继续手工调整后提交）");
   }, rt = (c, p, h = !1) => {
-    qt(), ho(c), X(!0), ce(p), gt(!1), E(!0), be(i), h && lt(i, { backendReleased: !0 });
+    qt(), ho(c), X(!0), ce(p), gt(!1), E(!0), he(i), h && lt(i, { backendReleased: !0 });
   }, Jo = async (c, p) => {
     const h = await nr(i, ie(i));
     return h.ok ? (rt(c, p, h.released), !0) : (gt(!0), Aa(!1), !1);
@@ -5043,7 +5045,7 @@ function uc(t) {
       if (!c || !p) return;
       p.kind === "skipped" && !p.answers && X(!0);
       const h = String(p.skip_reason || "").trim();
-      h && ae((m) => m || h), P((m) => m || Ut(b, p)), ce(Ut(b, p)), E(!0), be(i);
+      h && ae((m) => m || h), P((m) => m || Ut(b, p)), ce(Ut(b, p)), E(!0), he(i);
     }), () => {
       c = !1;
     };
@@ -5071,10 +5073,10 @@ function uc(t) {
       const j = await nc(Dt.request_id);
       if (!c) return !0;
       if (j.kind === "found") {
-        const he = j.data;
-        return he.tool_call_id && i && he.tool_call_id !== i ? (be(i), !1) : (we(he), !0);
+        const ge = j.data;
+        return ge.tool_call_id && i && ge.tool_call_id !== i ? (he(i), !1) : (we(ge), !0);
       }
-      return j.kind === "orphan" ? (de("orphan"), !0) : (j.kind === "absent" && be(i), !1);
+      return j.kind === "orphan" ? (de("orphan"), !0) : (j.kind === "absent" && he(i), !1);
     }, Ce = (j = !1) => {
       if (c) {
         if (p += 1, j || (h += 1, m || (m = Date.now())), j) {
@@ -5084,7 +5086,7 @@ function uc(t) {
                 if (pe) {
                   pe.kind === "skipped" && !pe.answers && X(!0);
                   const Ft = String(pe.skip_reason || "").trim();
-                  Ft && ae((Ja) => Ja || Ft), P(Ut(b, pe)), ce(Ut(b, pe)), E(!0), be(i);
+                  Ft && ae((Ja) => Ja || Ft), P(Ut(b, pe)), ce(Ut(b, pe)), E(!0), he(i);
                   return;
                 }
                 Ce(!0);
@@ -5096,8 +5098,8 @@ function uc(t) {
             de("gone");
             return;
           }
-          const he = Date.now() - (ra.current || Date.now());
-          if (p >= 12 && he >= Ql) {
+          const ge = Date.now() - (ra.current || Date.now());
+          if (p >= 12 && ge >= Ql) {
             de("gone");
             return;
           }
@@ -5139,14 +5141,14 @@ function uc(t) {
             Ce(!1);
             return;
           }
-          Jl(ie(i)).then((he) => {
+          Jl(ie(i)).then((ge) => {
             if (c) {
-              if (he) {
-                if (he.tool_call_id && i && he.tool_call_id !== i) {
+              if (ge) {
+                if (ge.tool_call_id && i && ge.tool_call_id !== i) {
                   Gt(i).then((pe) => {
                     if (c) {
                       if (pe) {
-                        E(!0), be(i);
+                        E(!0), he(i);
                         return;
                       }
                       Ce(!0);
@@ -5154,7 +5156,7 @@ function uc(t) {
                   });
                   return;
                 }
-                we(he);
+                we(ge);
                 return;
               }
               Gt(i).then((pe) => {
@@ -5162,7 +5164,7 @@ function uc(t) {
                   if (pe) {
                     pe.kind === "skipped" && !pe.answers && X(!0);
                     const Ft = String(pe.skip_reason || "").trim();
-                    Ft && ae((Ja) => Ja || Ft), E(!0), be(i);
+                    Ft && ae((Ja) => Ja || Ft), E(!0), he(i);
                     return;
                   }
                   Ce(!0);
@@ -5379,21 +5381,21 @@ function uc(t) {
     )
   ), vn = Ca ? Qo : null, wn = Je(b, H), st = wn.length, Me = S >= st, re = Me ? -1 : wn[S], Mt = Me ? st : S;
   e.useEffect(() => {
-    if (Ht(ge("mode", "manual")) !== "manual") return;
-    let p = String(ge("notify_channel_pc", "") || "");
+    if (Ht(fe("mode", "manual")) !== "manual") return;
+    let p = String(fe("notify_channel_pc", "") || "");
     if (!p) {
-      const m = String(ge("notify_channel", "off") || "off"), q = !!ge("notify_manual_mode", !1);
+      const m = String(fe("notify_channel", "off") || "off"), q = !!fe("notify_manual_mode", !1);
       p = m === "browser" || (m === "off" || !m) && q ? "browser" : m;
     }
     if (p !== "browser" || u || V || Se || !Pn(d) || !b.length) return;
     const h = Je(b, H).filter((m) => !_t(H[`q${m}`])).length;
     cl(i, v, h);
   }, [la, u, V, Se, Mt]);
-  const qn = Math.max(0, Number(ge("slow_question_sec", pl)) || 0) * 1e3, Vo = Math.round(qn / 1e3);
+  const qn = Math.max(0, Number(fe("slow_question_sec", pl)) || 0) * 1e3, Vo = Math.round(qn / 1e3);
   e.useEffect(() => {
     if (u || V || Se || qn <= 0) return;
     if (I !== Mt) {
-      fe(Mt), B(Date.now()), R(!1);
+      ue(Mt), B(Date.now()), R(!1);
       return;
     }
     if (!_) {
@@ -5445,7 +5447,7 @@ function uc(t) {
       (c = Xt(i)) == null ? void 0 : c.answers,
       $t.current
     ));
-  }, Xo = () => !!ge("gate_unsaved", !0), Yo = (c) => io(c), Fr = (c, p) => {
+  }, Xo = () => !!fe("gate_unsaved", !0), Yo = (c) => io(c), Fr = (c, p) => {
     if (!Xo()) return [];
     const h = new Set(Je(b, c)), m = (z) => h.has(z) && !_t(c[`q${z}`]) && !Yo(b[z]), q = [];
     return typeof p == "number" ? (m(p) && q.push(p + 1), q) : (b.forEach((z, C) => {
@@ -5493,7 +5495,7 @@ function uc(t) {
         `本次问卷已失效：问卷服务在作答期间重启，原来的等待已中断。
 无需再操作，请直接在对话中继续。`,
         !0
-      ), D("info", "本次问卷已失效，已关闭"), "sent") : (be(i), ce(ac(b, h, Ae, Q)), sa(Date.now()), ia(!1), ln(!1), tt.current = !1, cn.current = !1, It.current = !0, E(!0), "sent");
+      ), D("info", "本次问卷已失效，已关闭"), "sent") : (he(i), ce(ac(b, h, Ae, Q)), sa(Date.now()), ia(!1), ln(!1), tt.current = !1, cn.current = !1, It.current = !0, E(!0), "sent");
     } catch (m) {
       return m && m.status === 404 ? (rt(
         "gone",
@@ -5552,7 +5554,7 @@ function uc(t) {
         ), D("info", "本次问卷已失效，已关闭");
         return;
       }
-      D("info", "已跳过问卷"), be(i), X(!0), ae("用户跳过了本次问卷（在卡片上点了「跳过问卷」）"), ce("用户跳过了本次问卷。"), sa(Date.now()), ia(!1), ln(!1), tt.current = !1, cn.current = !1, It.current = !0, E(!0);
+      D("info", "已跳过问卷"), he(i), X(!0), ae("用户跳过了本次问卷（在卡片上点了「跳过问卷」）"), ce("用户跳过了本次问卷。"), sa(Date.now()), ia(!1), ln(!1), tt.current = !1, cn.current = !1, It.current = !0, E(!0);
     } catch (c) {
       if (c && c.status === 404) {
         rt(
@@ -5600,7 +5602,7 @@ function uc(t) {
         };
       else if (m === "multi") {
         const it = h.options || [], Ce = (oe) => String(oe).replace(/^\s*推荐\s*[·:：\-]\s*/, "").trim(), $e = C.split(/[、,，]/).map((oe) => Ce(oe)).filter(Boolean).map((oe) => {
-          const j = it.find((he) => Te(he) === oe || Fe(he) === oe);
+          const j = it.find((ge) => Te(ge) === oe || Fe(ge) === oe);
           return j ? Te(j) : oe;
         });
         Ne[we] = {
@@ -5666,7 +5668,7 @@ function uc(t) {
           m.per_question && typeof m.per_question == "object" && Object.keys(m.per_question).forEach((z) => {
             const C = parseInt(z, 10);
             !isNaN(C) && m.per_question[z] && (Ze.current[C] = m.per_question[z]);
-          }), m.status === "submitted" && (sa((z) => z || Date.now()), m.released && lt(i, { backendReleased: !0 }), E(!0), be(i));
+          }), m.status === "submitted" && (sa((z) => z || Date.now()), m.released && lt(i, { backendReleased: !0 }), E(!0), he(i));
           const q = String(m.skip_reason || "").trim();
           q && ae((z) => z || q), typeof m.mode == "string" && m.mode && (Ge.current.mode = Ht(m.mode)), Object.keys(m.answers || {}).forEach((z) => {
             Ge.current["a:" + z] = JSON.stringify(m.answers[z] || {});
@@ -5835,12 +5837,12 @@ function uc(t) {
         attachments: h ? G.attachments : []
       });
     }
-  }, si = !!ge("show_recommend_badge", !0), Xr = ge("badge_position", "left") === "right", oi = ge("badge_style", "rect") === "round", Yr = (c) => c && si ? e.createElement("span", {
+  }, si = !!fe("show_recommend_badge", !0), Xr = fe("badge_position", "left") === "right", oi = fe("badge_style", "rect") === "round", Yr = (c) => c && si ? e.createElement("span", {
     key: "rec",
     className: "qm-rec-badge",
     "data-qm-rec": "true",
     style: oi ? { ...Gr, borderRadius: 999 } : Gr
-  }, "AI 推荐") : null, ii = !!ge("auto_number_options", !0), li = !!ge("highlight_recommended", !1), ci = { background: "var(--app-accent-faint, rgba(255,127,22,0.08))" }, Rr = (c, p, h, m, q, z) => e.createElement(
+  }, "AI 推荐") : null, ii = !!fe("auto_number_options", !0), li = !!fe("highlight_recommended", !1), ci = { background: "var(--app-accent-faint, rgba(255,127,22,0.08))" }, Rr = (c, p, h, m, q, z) => e.createElement(
     "button",
     {
       key: m,
@@ -6913,8 +6915,8 @@ async function ft(t, e) {
   }
 }
 function Xn(t, e) {
-  const n = String(t || "").trim();
-  return n ? (l.libs.msg = "", l.libs.msgKind = "info", n) : (l.libs.msg = "请填写" + e + "名称后再保存", l.libs.msgKind = "error", w(), null);
+  const n = String(t && t.name || "").trim();
+  return n ? (t && (t.nameErr = ""), n) : (t && (t.nameErr = "请填写" + e + "名称"), w(), null);
 }
 let Zt = null;
 function Le(t, e) {
@@ -7374,7 +7376,7 @@ function co() {
   l.draft = {}, l.saveMsg = "";
 }
 function wc() {
-  l.schedEdit = "", l.schedDraft = null, ue = null, me = null, l.tplEdit = null, l.delConfirm = null;
+  l.schedEdit = "", l.schedDraft = null, be = null, me = null, l.tplEdit = null, l.delConfirm = null;
 }
 function po() {
   qr().then((t) => {
@@ -8137,14 +8139,18 @@ function As(t, e, n, a) {
             type: "text",
             value: String(g.name || ""),
             placeholder: "策略名称（如：夜间值守）",
-            className: "qm-set-input",
+            className: "qm-set-input" + (g.nameErr ? " qm-set-input-err" : ""),
             style: { width: "100%" },
             "data-qm-ts-name": r,
-            onChange: (u) => k(
-              "name",
-              u && u.target ? String(u.target.value) : ""
-            )
-          })
+            onChange: (u) => {
+              g.nameErr = "", k("name", u && u.target ? String(u.target.value) : "");
+            }
+          }),
+          g.nameErr ? t.createElement("span", {
+            key: "ne",
+            className: "qm-set-nameerr",
+            "data-qm-name-err": r
+          }, g.nameErr) : null
         )
       ]),
       t.createElement("div", { className: "qm-set-tsform" }, [
@@ -8202,7 +8208,7 @@ function As(t, e, n, a) {
           "data-qm-ts-save": r,
           disabled: !!a.busy,
           onClick: () => {
-            const u = Xn(g.name, "时间策略");
+            const u = Xn(g, "时间策略");
             if (!u) return;
             const E = {
               name: u,
@@ -8384,7 +8390,7 @@ function Jc(t) {
     }
   }, (e.schedules.length, "＋ 添加时间策略"))), n;
 }
-let ue = null, me = null;
+let be = null, me = null;
 function Os(t, e, n) {
   const a = [
     { v: "ai", l: "自动分析" },
@@ -8438,13 +8444,20 @@ function Os(t, e, n) {
         t.createElement("input", {
           key: "n",
           type: "text",
-          className: "qm-set-input",
+          className: "qm-set-input" + (e.nameErr ? " qm-set-input-err" : ""),
           style: { flex: "1 1 auto" },
           value: e.name,
           placeholder: "参数组名称（如：夜间全自动）",
           "data-qm-ps-name": e.id || "new",
-          onChange: (i) => r("name", i && i.target ? String(i.target.value) : "")
-        })
+          onChange: (i) => {
+            e.nameErr = "", r("name", i && i.target ? String(i.target.value) : "");
+          }
+        }),
+        e.nameErr ? t.createElement("span", {
+          key: "ne",
+          className: "qm-set-nameerr",
+          "data-qm-name-err": e.id || "new"
+        }, e.nameErr) : null
       ])
     ]),
     t.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
@@ -8486,7 +8499,7 @@ function Os(t, e, n) {
         className: "qm-set-btn",
         "data-qm-ps-cancel": e.id || "new",
         onClick: () => {
-          ue = null, w();
+          be = null, w();
         }
       }, "取消"),
       t.createElement("button", {
@@ -8496,7 +8509,7 @@ function Os(t, e, n) {
         "data-qm-ps-save": e.id || "new",
         disabled: !!l.libs.busy,
         onClick: () => {
-          const i = Xn(ue && ue.name, "参数组");
+          const i = Xn(be, "参数组");
           if (!i) return;
           const f = {
             name: i,
@@ -8508,7 +8521,7 @@ function Os(t, e, n) {
               parallel: e.parallel
             }
           };
-          e.id && (f.id = e.id), (async () => await gc(f) && (ue = null, w()))();
+          e.id && (f.id = e.id), (async () => await gc(f) && (be = null, w()))();
         }
       }, l.libs.busy ? "保存中…" : "保存")
     ])
@@ -8537,14 +8550,14 @@ function Zc(t, e) {
     style: n.msgKind === "error" ? { borderColor: "#f3c2bd", background: "rgba(217,48,37,.05)", color: "#b3261e" } : void 0,
     "data-qm-libs-msg": n.msgKind
   }, n.msg));
-  const r = ue ? ue.id || "__new__" : "", o = [];
-  return n.paramSets.length === 0 && !ue && o.push(t.createElement("div", { className: "qm-set-tsempty", key: "empty" }, [
+  const r = be ? be.id || "__new__" : "", o = [];
+  return n.paramSets.length === 0 && !be && o.push(t.createElement("div", { className: "qm-set-tsempty", key: "empty" }, [
     t.createElement("b", { key: "t" }, "还没有问卷参数组"),
     "可以创建多套参数（如「白天人工」「夜间全自动」），再在时间策略里按时间段引用。"
   ])), n.paramSets.forEach((s, d) => {
     const i = String(s.id || ""), f = (s.used_by || []).map((v) => String(v.name || v.id));
-    if (ue && r === i) {
-      o.push(Os(t, ue, {
+    if (be && r === i) {
+      o.push(Os(t, be, {
         groups: e.groups,
         tplChoices: e.tplChoices,
         usedBy: f
@@ -8579,7 +8592,7 @@ function Zc(t, e) {
           className: "qm-set-tsbtn",
           "data-qm-ps-edit": i,
           onClick: () => {
-            ue = {
+            be = {
               id: i,
               name: String(s.name || ""),
               mode: String(g.mode || "manual"),
@@ -8633,18 +8646,18 @@ function Zc(t, e) {
         ])
       ])
     ]));
-  }), ue && r === "__new__" && o.push(Os(t, ue, {
+  }), be && r === "__new__" && o.push(Os(t, be, {
     groups: e.groups,
     tplChoices: e.tplChoices,
     usedBy: []
-  })), a.push(t.createElement("div", { className: "qm-set-pmlist", key: "list" }, o)), ue && r === "__new__" || a.push(t.createElement("button", {
+  })), a.push(t.createElement("div", { className: "qm-set-pmlist", key: "list" }, o)), be && r === "__new__" || a.push(t.createElement("button", {
     type: "button",
     key: "add",
     className: "qm-set-btn qm-set-btnnew qm-set-pmadd",
     "data-qm-ps-add": "1",
     disabled: !!n.busy,
     onClick: () => {
-      ue = {
+      be = {
         id: "",
         name: "",
         mode: "manual",
@@ -8710,13 +8723,20 @@ function Qc(t) {
             t.createElement("input", {
               key: "n",
               type: "text",
-              className: "qm-set-input",
+              className: "qm-set-input" + (b.nameErr ? " qm-set-input-err" : ""),
               style: { flex: "1 1 auto" },
               value: b.name,
               placeholder: "配置名称（如：值班号通知）",
               "data-qm-np-name": i,
-              onChange: (u) => v("name", u && u.target ? String(u.target.value) : "")
-            })
+              onChange: (u) => {
+                b.nameErr = "", v("name", u && u.target ? String(u.target.value) : "");
+              }
+            }),
+            b.nameErr ? t.createElement("span", {
+              key: "ne",
+              className: "qm-set-nameerr",
+              "data-qm-name-err": i
+            }, b.nameErr) : null
           ])
         ]),
         t.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
@@ -8751,7 +8771,7 @@ function Qc(t) {
             "data-qm-np-save": i,
             disabled: !!e.busy,
             onClick: () => {
-              const u = Xn(b.name, "通知配置");
+              const u = Xn(b, "通知配置");
               if (!u) return;
               const E = {
                 name: u,
@@ -8849,13 +8869,20 @@ function Qc(t) {
           t.createElement("input", {
             key: "n",
             type: "text",
-            className: "qm-set-input",
+            className: "qm-set-input" + (s.nameErr ? " qm-set-input-err" : ""),
             style: { flex: "1 1 auto" },
             value: s.name,
             placeholder: "配置名称（如：值班号通知）",
             "data-qm-np-name": "new",
-            onChange: (f) => d("name", f && f.target ? String(f.target.value) : "")
-          })
+            onChange: (f) => {
+              s.nameErr = "", d("name", f && f.target ? String(f.target.value) : "");
+            }
+          }),
+          s.nameErr ? t.createElement("span", {
+            key: "ne",
+            className: "qm-set-nameerr",
+            "data-qm-name-err": "new"
+          }, s.nameErr) : null
         ])
       ]),
       t.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
@@ -8886,7 +8913,7 @@ function Qc(t) {
           "data-qm-np-save": "new",
           disabled: !!e.busy,
           onClick: () => {
-            const f = Xn(s.name, "通知配置");
+            const f = Xn(s, "通知配置");
             if (!f) return;
             const g = {
               name: f,
@@ -9614,7 +9641,7 @@ function Rc(t, e, n, a, r) {
       (J) => J && N.some(
         (R) => R.tool_call_id === J.tool_call_id
       )
-    ), $ = u ? u.threshold : null, _ = fr($), B = $ !== null && $ <= 0, I = !!(u && (u.busy || u.thrBusy)) || S.length === 0 || B, fe = !!(u && (u.busy || u.thrBusy)) || T.length === 0;
+    ), $ = u ? u.threshold : null, _ = fr($), B = $ !== null && $ <= 0, I = !!(u && (u.busy || u.thrBusy)) || S.length === 0 || B, ue = !!(u && (u.busy || u.thrBusy)) || T.length === 0;
     if (s.push(t.createElement("div", {
       className: "qm-set-stalehead",
       key: "sh"
@@ -9723,7 +9750,7 @@ function Rc(t, e, n, a, r) {
           key: "cleanup",
           "data-qm-stale-cleanup-all": "1",
           // 残留 = agent 已不在等待，清理是纯收尾、无副作用，可整批执行。
-          disabled: fe,
+          disabled: ue,
           title: T.length ? `清理全部 ${T.length} 条残留问卷（仅收尾状态，无副作用）` : "当前没有可清理的残留问卷",
           onClick: () => {
             Cl();
@@ -10106,7 +10133,7 @@ function ed(t) {
         }
       }, t.saving ? "保存中…" : "保存")
     ])
-  ]), fe = t.saveMsg ? e.createElement("div", { className: "qm-set-saveMsg", key: "sm" }, t.saveMsg) : null, J = t.conflictNote ? e.createElement("div", {
+  ]), ue = t.saveMsg ? e.createElement("div", { className: "qm-set-saveMsg", key: "sm" }, t.saveMsg) : null, J = t.conflictNote ? e.createElement("div", {
     className: "qm-set-conflict",
     key: "cf",
     "data-qm-conflict": "1"
@@ -10114,7 +10141,7 @@ function ed(t) {
     P,
     N,
     T,
-    fe,
+    ue,
     J
   ]), H = l.delConfirm, Ie = H ? e.createElement("div", {
     key: "delconfirm",

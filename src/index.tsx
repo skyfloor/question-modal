@@ -352,10 +352,12 @@ function injectStyles(): void {
       // 编辑态「名称」输入区（2026-11-28 boss 反馈：时间策略/参数组/通知配置
       // 的编辑态名称输入框边框透明、无标签，看着像静态标题，用户忽略可改名）。
       // 常显浅边框 + 「名称」小标签 + 聚焦高亮，一眼可辨「这里能自定义名称」。
-      ".qm-set-namefield{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}",
+      ".qm-set-namefield{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;flex:1 1 auto;min-width:0}",
       ".qm-set-namefield>label{flex:0 0 auto;font-size:11px;color:var(--app-accent,#3b82f6);font-weight:600}",
       ".qm-set-namefield .qm-set-input{border:1px solid var(--app-border-subtle,#d7dce3);background:var(--app-bg-elevated,#fff)}",
       ".qm-set-namefield .qm-set-input:focus{border-color:var(--app-accent,#3b82f6)}",
+      ".qm-set-nameerr{flex:0 0 100%;font-size:11px;line-height:1.4;color:#b3261e}",
+      ".qm-set-namefield .qm-set-input.qm-set-input-err{border-color:#b3261e}",
       ".qm-set-editorbtns{display:flex;gap:8px;margin-top:4px}",
       // ── 缓存清理 ──
       ".qm-set-cachehint{font-size:11px;line-height:1.5;color:var(--app-text-tertiary,#86909c);margin:0 0 8px}",
@@ -8268,18 +8270,17 @@ async function libRequest(
 }
 
 /** 库条目名称必填校验（boss 2026-11-28：避免漏填名称被静默兜底成「未命名xxx」）。
- *  空名时写 libs.msg（红色错误提示，三处库页面共用渲染点）+ 重绘，返回 false。
+ *  空名时把错误写到**草稿对象**的 nameErr 上（输入框旁内联显示，而非顶部通知栏），
+ *  重绘后用户当场看到「名称不能为空」；用户输入任意字符即清除。返回 trim 后的名称。
  */
-function requireLibName(raw: string, label: string): string | null {
-  const name = String(raw || "").trim();
+function requireLibName(draft: any, label: string): string | null {
+  const name = String((draft && draft.name) || "").trim();
   if (!name) {
-    settingsState.libs.msg = "请填写" + label + "名称后再保存";
-    settingsState.libs.msgKind = "error";
+    if (draft) draft.nameErr = "请填写" + label + "名称";
     settingsRenderPanel();
     return null;
   }
-  settingsState.libs.msg = "";
-  settingsState.libs.msgKind = "info";
+  if (draft) draft.nameErr = "";
   return name;
 }
 
@@ -10878,11 +10879,17 @@ function renderScheduleCard(
           R.createElement("input", {
             type: "text", value: String(d.name || ""),
             placeholder: "策略名称（如：夜间值守）",
-            className: "qm-set-input", style: { width: "100%" },
+            className: "qm-set-input" + (d.nameErr ? " qm-set-input-err" : ""),
+            style: { width: "100%" },
             "data-qm-ts-name": id,
-            onChange: (e: any) => setD("name",
-              e && e.target ? String(e.target.value) : ""),
-          })),
+            onChange: (e: any) => {
+              d.nameErr = "";
+              setD("name", e && e.target ? String(e.target.value) : "");
+            },
+          }),
+          d.nameErr ? R.createElement("span", {
+            key: "ne", className: "qm-set-nameerr", "data-qm-name-err": id,
+          }, d.nameErr) : null),
       ]),
       R.createElement("div", { className: "qm-set-tsform" }, [
         R.createElement("div", { className: "qm-set-tsf full", key: "time" }, [
@@ -10928,7 +10935,7 @@ function renderScheduleCard(
           "data-qm-ts-save": id,
           disabled: !!ctx.busy,
           onClick: () => {
-            const name = requireLibName(d.name, "时间策略");
+            const name = requireLibName(d, "时间策略");
             if (!name) return;
             const payload = {
               name,
@@ -11190,11 +11197,20 @@ function renderParamSetEditor(
       R.createElement("div", { key: "nf", className: "qm-set-namefield" }, [
         R.createElement("label", { key: "nl" }, "名称"),
         R.createElement("input", {
-          key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
+          key: "n", type: "text",
+          className: "qm-set-input" + (d.nameErr ? " qm-set-input-err" : ""),
+          style: { flex: "1 1 auto" },
           value: d.name, placeholder: "参数组名称（如：夜间全自动）",
           "data-qm-ps-name": d.id || "new",
-          onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
+          onChange: (e: any) => {
+            d.nameErr = "";
+            set("name", e && e.target ? String(e.target.value) : "");
+          },
         }),
+        d.nameErr ? R.createElement("span", {
+          key: "ne", className: "qm-set-nameerr",
+          "data-qm-name-err": d.id || "new",
+        }, d.nameErr) : null,
       ]),
     ]),
     R.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
@@ -11228,7 +11244,7 @@ function renderParamSetEditor(
         "data-qm-ps-save": d.id || "new",
         disabled: !!settingsState.libs.busy,
         onClick: () => {
-          const name = requireLibName(paramSetDraft && paramSetDraft.name, "参数组");
+          const name = requireLibName(paramSetDraft, "参数组");
           if (!name) return;
           const payload: any = {
             name,
@@ -11457,11 +11473,19 @@ function notifyProfilesBody(R: any): any[] {
           R.createElement("div", { key: "nf", className: "qm-set-namefield" }, [
             R.createElement("label", { key: "nl" }, "名称"),
             R.createElement("input", {
-              key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
+              key: "n", type: "text",
+              className: "qm-set-input" + (d.nameErr ? " qm-set-input-err" : ""),
+              style: { flex: "1 1 auto" },
               value: d.name, placeholder: "配置名称（如：值班号通知）",
               "data-qm-np-name": id,
-              onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
+              onChange: (e: any) => {
+                d.nameErr = "";
+                set("name", e && e.target ? String(e.target.value) : "");
+              },
             }),
+            d.nameErr ? R.createElement("span", {
+              key: "ne", className: "qm-set-nameerr", "data-qm-name-err": id,
+            }, d.nameErr) : null,
           ]),
         ]),
         R.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
@@ -11483,7 +11507,7 @@ function notifyProfilesBody(R: any): any[] {
             "data-qm-np-save": id,
             disabled: !!lib.busy,
             onClick: () => {
-              const name = requireLibName(d.name, "通知配置");
+              const name = requireLibName(d, "通知配置");
               if (!name) return;
               const payload: any = {
                 name,
@@ -11566,11 +11590,19 @@ function notifyProfilesBody(R: any): any[] {
         R.createElement("div", { key: "nf", className: "qm-set-namefield" }, [
           R.createElement("label", { key: "nl" }, "名称"),
           R.createElement("input", {
-            key: "n", type: "text", className: "qm-set-input", style: { flex: "1 1 auto" },
+            key: "n", type: "text",
+            className: "qm-set-input" + (d.nameErr ? " qm-set-input-err" : ""),
+            style: { flex: "1 1 auto" },
             value: d.name, placeholder: "配置名称（如：值班号通知）",
             "data-qm-np-name": "new",
-            onChange: (e: any) => set("name", e && e.target ? String(e.target.value) : ""),
+            onChange: (e: any) => {
+              d.nameErr = "";
+              set("name", e && e.target ? String(e.target.value) : "");
+            },
           }),
+          d.nameErr ? R.createElement("span", {
+            key: "ne", className: "qm-set-nameerr", "data-qm-name-err": "new",
+          }, d.nameErr) : null,
         ]),
       ]),
       R.createElement("div", { className: "qm-set-pgrid", key: "g" }, [
@@ -11589,7 +11621,7 @@ function notifyProfilesBody(R: any): any[] {
           key: "s", type: "button", className: "qm-set-btn qm-set-btnprimary",
           "data-qm-np-save": "new", disabled: !!lib.busy,
           onClick: () => {
-            const name = requireLibName(d.name, "通知配置");
+            const name = requireLibName(d, "通知配置");
             if (!name) return;
             const payload = {
               name,
