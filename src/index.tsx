@@ -70,6 +70,10 @@ const QM_SVG: Record<string, string> = {
   warn: "M12 3l9 16H3zM12 9v5M12 17h.01",
   // 对勾（状态 OK）
   check: "M5 13l4 4L19 7",
+  // 编辑（铅笔）
+  edit: "M4 20h4L20 8l-4-4L4 16zM14 6l4 4",
+  // 时钟（时段行）
+  clock: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2",
   // 锁（释放阻塞）
   lock: "M7 10V7a5 5 0 0110 0v3M6 10h12v10H6z",
   // 文档（标题）
@@ -88,7 +92,7 @@ function svgIcon(R: any, name: keyof typeof QM_SVG, color = "currentColor", size
   }, R.createElement("path", { d: QM_SVG[name] }));
 }
 
-// Title icon: an antd icon instead of the "❓" glyph.  Only names that exist
+// Title icon: an antd icon instead of the "" glyph.  Only names that exist
 // in the host's 447-icon registry may be used (a missing one throws
 // React #130), hence the guarded lookup with a text fallback.
 const TITLE_ICON_NAMES = ["FormOutlined", "ProfileOutlined", "CheckSquareOutlined"];
@@ -103,7 +107,7 @@ function titleIconNode(R: any): any {
       });
     }
   }
-  // 宿主无图标库时的兜底：内联 SVG（取代原 📋 emoji）。
+  // 宿主无图标库时的兜底：内联 SVG（取代原  emoji）。
   return svgIcon(R, "doc", "var(--app-accent, #ff7f16)", 15);
 }
 
@@ -167,7 +171,7 @@ function injectStyles(): void {
       ".qm-hdr-menu-item:hover{background:var(--app-surface-subtle,rgba(127,127,127,0.08))}",
       // US-002: 模式下拉选项 hover 高亮（同上，:hover 需全局样式）。
       ".qm-mode-opt:hover{background:var(--app-surface-subtle,rgba(127,127,127,0.08))}",
-      // US-005: 释放阻塞 🔒 icon hover（对齐 demo 的 iconbtn.warn:hover：
+      // US-005: 释放阻塞  icon hover（对齐 demo 的 iconbtn.warn:hover：
       // 边框转 warning 实色；内联样式无法表达 :hover）。
       ".qm-release-lock:hover{color:var(--app-warning-text,#d46b08)!important;",
       "border-color:var(--app-warning,#d46b08)!important}",
@@ -514,7 +518,7 @@ function injectStyles(): void {
       // ── 扫描结果卡片（2026-11-19 boss 反馈：表格太拥挤、信息展示不全）──
       // 表格 4 列固定宽（190/96/132px）+ nowrap/ellipsis，标题与会话 ID
       // 都被截断。改为卡片：标题完整换行、会话/问卷 ID 完整展示（可复制）、
-      // 每条独占一张卡；性质用左侧色条区分（🔴阻塞红 / ⚪残留灰）。
+      // 每条独占一张卡；性质用左侧色条区分（阻塞红 / 残留灰）。
       ".qm-set-stalecards{display:flex;flex-direction:column;gap:8px;padding:6px 0 2px}",
       ".qm-set-stalecard{border:1px solid var(--app-border,#e5e7eb);border-radius:10px;",
       "background:var(--app-bg-secondary,#fff);padding:10px 12px;",
@@ -1226,7 +1230,7 @@ function cardSessionId(callId: string): string {
 const WAIT_HINT_DEFAULT_SEC = 180;
 
 
-// 阻塞阈值（秒）：越过它才在等待行追加「多为限流/报错 + 点右上角 🔒 释放阻塞」的指引。
+// 阻塞阈值（秒）：越过它才在等待行追加「多为限流/报错 + 点右上角  释放阻塞」的指引。
 // 2026-10-22 用户裁定把 180 收紧到 20——真限流时等 3 分钟才提示等于没提示。
 const WAIT_SOFT_SEC = 20;
 // 后台轮询间隔（毫秒）。180s 窗口内最多 ~30 次判定，每次只读两个 textContent 长度。
@@ -3508,7 +3512,7 @@ function summarizeQuestions(questions: QDef[]): string {
   }).join("\n");
 }
 
-/** A small「📎 附件」control plus the chips of already-uploaded files.
+/** A small「 附件」control plus the chips of already-uploaded files.
  *
  *  Deliberately a plain render *function*, not a component: the card's
  *  host-facing tree is inspected as-is by the headless harness (which does
@@ -3586,7 +3590,7 @@ function AttachRow(props: {
  *  What made prompt-forge read as「更清晰」, and is replicated here:
  *  - the pill itself stays NEUTRAL and carries only a small status dot
  *    (green = free, amber = paid) instead of dyeing its whole border;
- *  - the tab bar shows the per-tab model COUNT (付费 🟡 12 / 免费 🟢 5);
+ *  - the tab bar shows the per-tab model COUNT (付费  12 / 免费  5);
  *  - models are GROUPED BY PROVIDER with a dim header + count, instead of a
  *    flat "model · provider" list;
  *  - the selected row gets a 3px accent bar + selected background.
@@ -4314,7 +4318,7 @@ function AnalysisBubble(props: {
   // 参照 US-012/013 已验证的参照系：面板挂 qm-actions 行容器直下（absolute
   // right:0 对齐整行右缘），卡内事件截断保留（US-017 教训）。
   //
-  // 🔴 US-019 宽度口径（boss 精确纠正）：**以问卷卡片宽度为基准取 90%，不能用
+  //  US-019 宽度口径（boss 精确纠正）：**以问卷卡片宽度为基准取 90%，不能用
   // 视口百分比**。原因：气泡是 absolute、right:0 贴的是「按钮所在行」的右缘，
   // 而 qm-actions 行在窄屏换行后并不等于屏幕右缘；用 90vw 会在卡片窄于视口 /
   // 按钮行有偏移时仍然溢出。正解 = width:90% + maxWidth:100%——百分比宽度的
@@ -4458,7 +4462,7 @@ function AskUserCard(props: { data?: any }) {
   //
   // MUST persist (持久化清单审计 2026-10-21): `showWait` is gated on
   // `!releasedNote`, so a card the user already force-released came back
-  // claiming「⏳已提交，模型思考中…」after any host remount — the same
+  // claiming「已提交，模型思考中…」after any host remount — the same
   // family as the deadReason/ctrl+tab flip.  (`backendReleased` was already
   // being written but nothing read it back; the note text itself is what the
   // collapsed row and the wait gate actually look at.)
@@ -4817,10 +4821,10 @@ function AskUserCard(props: { data?: any }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipConfirmOpen]);
 
-  // ── US-010: 释放阻塞 🔒 二次确认 ──
-  // boss 反馈：🔒 点击直接执行了，缺二次确认。现在 🔒 点击只打开确认气泡，
+  // ── US-010: 释放阻塞  二次确认 ──
+  // boss 反馈： 点击直接执行了，缺二次确认。现在  点击只打开确认气泡，
   // 确认后才执行 rescue/releaseBlocked（原函数零改动，仅包一层触发入口）。
-  // releaseConfirmFn 存「待执行的释放函数」；四处 🔒（答题中/准备中/折叠行/
+  // releaseConfirmFn 存「待执行的释放函数」；四处 （答题中/准备中/折叠行/
   // 已答只读）共用同一气泡与 state。互斥：打开本气泡时收起全部 header 弹层
   // （见 releaseLockBtn 的 onClick）；反向互斥在各弹层入口 onClick 里
   // setReleaseConfirmOpen(false)。
@@ -4832,7 +4836,7 @@ function AskUserCard(props: { data?: any }) {
     const onDocDown = (ev: any) => {
       const el = releaseConfirmRef.current;
       if (el && ev && ev.target && el.contains(ev.target)) return;
-      // 点 🔒 触发按钮本身不算「外部」：mousedown 先于 click，若不豁免，
+      // 点  触发按钮本身不算「外部」：mousedown 先于 click，若不豁免，
       // 会出现「mousedown 关闭 + click 再打开」的假切换（永远关不上）。
       const t = ev && ev.target;
       if (t && t.closest && t.closest("[data-qm-release-lock]")) return;
@@ -5157,7 +5161,7 @@ function AskUserCard(props: { data?: any }) {
         const fallback = tplRes.defaultId || ids[0] || "";
         if (fallback) { setTplId(fallback); tplIdRef.current = fallback; }
       }
-      // ⚠️ 这里刻意【没有任何兜底】。
+      //  这里刻意【没有任何兜底】。
       //
       // 用户裁定（2026-11-04）：卡片与设置页必须显示同一个值，因此两边都只认
       // `/effective-config` 的返回值。曾经存在的三条额外路径——localStorage
@@ -5573,7 +5577,7 @@ function AskUserCard(props: { data?: any }) {
       // 起点绑定到题号，重挂后若题号对不上即自动清零重计。
       slowAt, slowStep, slowFired,
       // deadReason MUST persist alongside skippedAll: converge() sets both, but
-      // the collapsed row renders「⚠ 问卷已失效」only while deadReason is set.
+      // the collapsed row renders「问卷已失效」only while deadReason is set.
       // Without it, a remount (switching windows with ctrl+tab makes the host
       // re-key this list item) restored skippedAll but lost the reason, so a
       // dead survey disguised itself as「✓ 已跳过问卷」— exactly the reported
@@ -6145,9 +6149,9 @@ function AskUserCard(props: { data?: any }) {
     } finally { setBusy(false); }
   };
 
-  // ── US-005: 释放阻塞 🔒 icon 微按钮（demo v5 形态）──
+  // ── US-005: 释放阻塞  icon 微按钮（demo v5 形态）──
   // 形态迁移：各渲染路径底部/卡内的「释放阻塞/释放本次问卷」按钮统一收口到
-  // header 右上角的一个 🔒 icon（与 US-001 的 icon 微按钮同规格：24px、
+  // header 右上角的一个  icon（与 US-001 的 icon 微按钮同规格：24px、
   // 边框、圆角、warn 警示色）。出现条件沿用各路径现有判定（showRelease /
   // stuck / slowActive）——本 helper 只承载触发入口，不新增/不改变任何释放
   // 判定；点击行为由调用方传入：答题中主卡片与准备中卡走 rescue（基线收尾
@@ -6188,7 +6192,7 @@ function AskUserCard(props: { data?: any }) {
   // ── US-010: 释放阻塞二次确认气泡 ──
   // 形态对齐「跳过问卷」二次确认（标题+说明+取消/红色确定 #d92d20）。
   // 渲染在卡片根（card 已设 position:relative，top/right 贴 header 右缘），
-  // 四处 🔒 共用一个气泡。注意：不引用 hdrPopPanel/hdrPopArrow——它们定义
+  // 四处  共用一个气泡。注意：不引用 hdrPopPanel/hdrPopArrow——它们定义
   // 在本节点之后（const 无提升，提前引用会 TDZ 报错），样式自带同款面板/三角。
   const releaseConfirmPanel = R.createElement("div", {
     role: "dialog", "aria-label": "确认释放阻塞",
@@ -7072,7 +7076,7 @@ function AskUserCard(props: { data?: any }) {
 
   // ── styles: exact ApprovalCard-module values ──
   const card: any = {
-    // US-010: 锚定 🔒 二次确认气泡（releaseConfirmPanel）的 absolute 定位；
+    // US-010: 锚定  二次确认气泡（releaseConfirmPanel）的 absolute 定位；
     // 各卡片 return 的根 div 均用本样式（折叠行经 spread 继承）。
     position: "relative",
     background: "var(--app-surface-raised, #fff)",
@@ -7287,7 +7291,7 @@ function AskUserCard(props: { data?: any }) {
         R.createElement("div", {
           style: { display: "flex", alignItems: "center", gap: 6, flex: "none" },
         },
-          // US-005: 释放入口收口到 header 🔒 icon（原底部「释放本次问卷」
+          // US-005: 释放入口收口到 header  icon（原底部「释放本次问卷」
           // 按钮移除，不留多套并存）。准备中的卡同样会把会话锁死，越过
           // stuck 阈值后必须仍有唯一逃生口；点击走基线 rescue 逻辑
           // （converge 收尾 + toast，语义与 334ad7b 逐字一致）。
@@ -7296,7 +7300,7 @@ function AskUserCard(props: { data?: any }) {
       R.createElement("div", {
         style: { ...content, color: "var(--app-text-tertiary, inherit)", fontSize: 12 },
       }, "正在准备题目…"),
-      // US-010: 🔒 二次确认气泡挂卡片根。
+      // US-010:  二次确认气泡挂卡片根。
       releaseConfirmNode);
   }
 
@@ -7409,9 +7413,9 @@ function AskUserCard(props: { data?: any }) {
         // runs on an explicit click (never automatically), so a healthy run is
         // never cancelled behind the user's back.
         // 用户裁定 q1=**分情况**：本实例真的在等这段才常驻；纯历史卡不显示。
-        // US-005: 释放入口收口到行尾 🔒 icon（原「释放阻塞」按钮移除）。
+        // US-005: 释放入口收口到行尾  icon（原「释放阻塞」按钮移除）。
         showRelease ? releaseLockBtn(releaseBlocked, "qm-release-lock-fold") : null,
-        // US-010: 🔒 二次确认气泡挂卡片根（折叠行经 card spread 已有 relative）。
+        // US-010:  二次确认气泡挂卡片根（折叠行经 card spread 已有 relative）。
         releaseConfirmNode);
     }
     return R.createElement("div", { style: card, className: "qm-card", "data-qm-card": "true", "data-qm-card-id": callId },
@@ -7422,7 +7426,7 @@ function AskUserCard(props: { data?: any }) {
         R.createElement("div", {
           style: { display: "flex", alignItems: "center", gap: 6, flex: "none" },
         },
-          // US-005: 释放入口收口到 header 🔒 icon（原底部「释放阻塞」按钮
+          // US-005: 释放入口收口到 header  icon（原底部「释放阻塞」按钮
           // 移除，不留多套并存）；出现条件沿用 showRelease 判定。
           showRelease ? releaseLockBtn(releaseBlocked, "qm-release-lock-ans") : null,
           R.createElement("span", { style: { ...pill, color: deadReason
@@ -7485,7 +7489,7 @@ function AskUserCard(props: { data?: any }) {
                        color: "var(--app-text-secondary, inherit)" },
             }, releasedNote)
           : waitHintNode()),
-      // US-010: 🔒 二次确认气泡挂卡片根。
+      // US-010:  二次确认气泡挂卡片根。
       releaseConfirmNode);
   }
 
@@ -7888,7 +7892,7 @@ function AskUserCard(props: { data?: any }) {
         // 以本行容器为定位参照（top:30 right:0 对齐整行右缘，demo v5 参照系）。
         style: { position: "relative", display: "flex", alignItems: "center", gap: 8, flex: "none" },
       },
-        // US-010: 释放阻塞 🔒 icon 移到 qm-actions 首位（ModelCapsule 之前），
+        // US-010: 释放阻塞  icon 移到 qm-actions 首位（ModelCapsule 之前），
         // 与「更多」⋮ 之间隔开整排控件，避免容器误触（boss 反馈 2）。
         // 出现条件不变（题级 slowActive / stuck 故障兜底）；点击走二次确认
         // → 基线 rescue（converge 收尾 + toast，语义与 334ad7b 逐字一致）。
@@ -8091,7 +8095,7 @@ function AskUserCard(props: { data?: any }) {
               ? ("本题已超过 " + slowSecShown + "s，可直接跳过或继续作答，")
               : "无法取得本次问卷的会话句柄，")
             + "阻塞期间发新消息会报「A task is already running」；"
-            // US-005: 释放动作收口到 header 右上角 🔒 icon（releaseLockBtn），
+            // US-005: 释放动作收口到 header 右上角  icon（releaseLockBtn），
             // 横幅只保留文字引导，不再内嵌释放按钮。
             + "若你不想继续作答，点右上角释放阻塞图标。"))
       : null,
@@ -8132,7 +8136,7 @@ function AskUserCard(props: { data?: any }) {
         type: "button", disabled: busy, style: btnPrimary,
         onClick: goNext,
       }, isOtherPage ? "提交" : "下一步")),
-    // US-010: 🔒 二次确认气泡统一挂卡片根（四处 🔒 共用一个气泡实例）。
+    // US-010:  二次确认气泡统一挂卡片根（四处  共用一个气泡实例）。
     releaseConfirmNode);
 }
 
@@ -8445,7 +8449,7 @@ async function cfgBackupRequest(
   } catch (e: any) {
     cfgBackupSetMsg("请求失败：" + (e && e.message ? e.message : String(e)), "error");
     return null;
-  // 🔴 2026-11-25 浏览器死机根因：请求函数内**同步**调用 settingsRenderPanel()
+  //  2026-11-25 浏览器死机根因：请求函数内**同步**调用 settingsRenderPanel()
   // （=同步 ReactDOM.render）。备份页在渲染期触发 cfgBackupRefresh()，而这里
   // 同步重渲染 → 备份页再次渲染 → 再次触发刷新 → 无限递归，主线程卡死。
   // 修法：请求函数一律**不**自己重渲染；由调用方在数据落地后单独触发一次，
@@ -10060,7 +10064,7 @@ function notifyChannelRow(
   const lastTest = (cur && cur.last_test) || null;
   const liveMsg = settingsState.notifyMsg[picked] || "";
 
-  // ⚠️ 不要套 `.qm-set-select` —— 该类带 `justify-content:flex-end` 与内边距，
+  //  不要套 `.qm-set-select` —— 该类带 `justify-content:flex-end` 与内边距，
   // 会让下拉框比同行的说明文字缩进 43px（真机实测 x=79 vs 标签 x=36）。
   // 直接放 `<select>`，由外层 flex 的左对齐统一决定位置。
   const top: any[] = [
@@ -10121,7 +10125,7 @@ function notifyChannelRow(
         : { marginLeft: 8, color: "#bfbfbf", fontSize: 11 },
     }, cur.reason));
   }
-  // ⚠️ 2026-11-14 用户裁定（第 5 轮 UI 调整）：
+  //  2026-11-14 用户裁定（第 5 轮 UI 调整）：
   //   「将测试结果，和测试记录在一起，而不是分为 2 个展示，这样也能省一些空间」
   //
   // 原来这里有一个独立的状态标签（未测试 / 已通过测试 / 上次失败），紧接着
@@ -10191,7 +10195,7 @@ function notifyChannelRow(
       //   下拉框 · 测试按钮 · 状态标签 · 结果文案
       // 空间不够时只让「结果文案」折行（flex-wrap），下拉框与按钮永远排在最左。
       //
-      // ⚠️ 不要再包 `qm-set-select`（它带 justify-content:flex-end + 内边距），
+      //  不要再包 `qm-set-select`（它带 justify-content:flex-end + 内边距），
       // 那正是上一版下拉框比说明文字缩进 43px 的原因（真机实测 x=79 vs 36）。
       style: {
         display: "flex", alignItems: "center", flexWrap: "wrap",
@@ -11206,7 +11210,7 @@ function renderScheduleCard(
             };
             settingsRenderPanel();
           },
-        }, "✎ 编辑"),
+        }, ["编辑 ", svgIcon(R, "edit", "currentColor", 12)]),
         R.createElement("button", {
           key: "d", type: "button", className: "qm-set-tsbtn qm-set-tsdel",
           "data-qm-ts-del": id, title: "删除这条策略",
@@ -11253,7 +11257,7 @@ function tsTabBody(R: any): any[] {
     kids.push(R.createElement("div", {
       className: "qm-set-nowbar", key: "nowbar", "data-qm-nowbar": "hit",
     }, [
-      R.createElement("span", { key: "i" }, "◷"),
+      R.createElement("span", { key: "i" }, svgIcon(R, "clock", "currentColor", 13)),
       R.createElement("span", { key: "t" }, [
         "当前时间 ", R.createElement("b", { key: "b1" }, hhmm),
         " 命中「", R.createElement("b", { key: "b2" }, String(active.name || "")),
@@ -11266,7 +11270,7 @@ function tsTabBody(R: any): any[] {
     kids.push(R.createElement("div", {
       className: "qm-set-nowbar fallback", key: "nowbar", "data-qm-nowbar": "none",
     }, [
-      R.createElement("span", { key: "i" }, "◷"),
+      R.createElement("span", { key: "i" }, svgIcon(R, "clock", "currentColor", 13)),
       R.createElement("span", { key: "t" }, [
         lib.schedules.length
           ? "当前时刻没有命中任何时间策略 → 使用「运行参数 › "
@@ -11566,7 +11570,7 @@ function paramSetsBody(
             };
             settingsRenderPanel();
           },
-        }, "✎ 编辑"),
+        }, ["编辑 ", svgIcon(R, "edit", "currentColor", 12)]),
         R.createElement("button", {
           key: "d", type: "button", className: "qm-set-tsbtn qm-set-tsdel",
           "data-qm-ps-del": id,
@@ -11775,7 +11779,7 @@ function notifyProfilesBody(R: any): any[] {
             };
             settingsRenderPanel();
           },
-        }, "✎ 编辑"),
+        }, ["编辑 ", svgIcon(R, "edit", "currentColor", 12)]),
         R.createElement("button", {
           key: "d", type: "button", className: "qm-set-tsbtn qm-set-tsdel",
           "data-qm-np-del": id, disabled: !!lib.busy,
@@ -11894,7 +11898,7 @@ function notifyProfilesBody(R: any): any[] {
  *  搬出来而不是复制：原处已删（否则同一项会出现在两个分类里，
  *  用户改一处看不到另一处变，属最典型的双源漂移）。
  *
- *  ⚠️ 这三段内部逻辑**一行未改**（通知测试闸门、API 参数行、阈值钳制），
+ *   这三段内部逻辑**一行未改**（通知测试闸门、API 参数行、阈值钳制），
  *  只换了容器和入口。它们刚在上一轮验证过，重写风险大于收益。
  */
 
@@ -12765,7 +12769,7 @@ function settingsTabBody(
     // （0 = 关闭，永不自动释放）。低于阈值的问卷巡检自己会处理，
     // 需要人工介入的是「已超阈值」那一组。
     //
-    // ⚠️ `threshold === null` 表示**还没取到**（首帧/扫描未完成），
+    //  `threshold === null` 表示**还没取到**（首帧/扫描未完成），
     //    绝不能渲染成 0 —— 那会显示"已关闭自动释放"的假象。
     const st = settingsState.stale;
     const rows = (st && st.rows) || [];
@@ -12930,9 +12934,9 @@ function settingsTabBody(
     if (rows.length) {
       // ── 性质二分分区（2026-11-18 boss 裁定）────────────────────
       //
-      // 🔴 正在阻塞会话 = has_live_future（agent 真在等作答）：
+      //  正在阻塞会话 = has_live_future（agent 真在等作答）：
       //    「释放」会唤醒对应会话继续运行；「终止会话」是兜底。
-      // ⚪ 异常残留 = agent 已不在等待（孤儿/无句柄/已 done）：
+      //  异常残留 = agent 已不在等待（孤儿/无句柄/已 done）：
       //    只给「清理残留」（纯收尾，无副作用），不给「终止会话」。
       // 阈值分组（已超阈值/观察期内）降级为行内小标签保留，不丢信息。
       // 每区独立分页（每页 5 条），页码越界夹紧，扫描/清理后重置。
@@ -13175,7 +13179,7 @@ function settingsTabBody(
         "agent 正在等待这些问卷的作答结果；「释放」会唤醒对应会话继续运行。",
         blocking, "page");
       const secResidual = renderSection("residual",
-        `⚪ 异常残留（${residual.length} 条）`,
+        `异常残留（${residual.length} 条）`,
         "对应会话已不在等待（历史孤儿 / 已结束未收尾）；「清理残留」仅收尾状态，无副作用。",
         residual, "resPage");
       if (secBlocking) bodyKids.push(...secBlocking);
@@ -13266,7 +13270,7 @@ function SettingsPanel(props: {
   // 现在胶囊只回答一个问题：**这个会话实际按哪套配置在跑**。
   // ── 右上角状态胶囊（2026-11-23 架构重构后重定义）─────────────────
   //
-  // ⚠️ 原实现显示旧的「当前模式」胶囊（会话模式/默认模式）——那是**会话层时代的产物**。
+  //  原实现显示旧的「当前模式」胶囊（会话模式/默认模式）——那是**会话层时代的产物**。
   // 会话层已整体下线（boss 裁定「全部采用统一的配置」），此时再显示
   // 「默认模式」会让用户以为还存在"默认 vs 会话"两套配置在切换，
   // 而实际只有一套。属于**旧文案暗示已不存在的功能**，必须改掉。
@@ -13374,7 +13378,7 @@ function SettingsPanel(props: {
   const dirty = props.dirtyCount || 0;
   // ── 保存目标说明（2026-11-23 架构重构后重写）──────────────────────
   //
-  // ⚠️ 原文案建立在**已下线的会话层模型**上：
+  //  原文案建立在**已下线的会话层模型**上：
   //   · 「保存到本会话（只覆盖你改过的项，不改全局）」
   //   · 「保存为全局默认（对未设会话的会话生效）」
   //   · 「时段调度为界面预览（本版不保存）」← 这句最误导：时间策略
