@@ -87,6 +87,7 @@ DATA_FILES: tuple[str, ...] = (
     "parameter_sets.json",       # 问卷参数组
     "notify_profiles.json",      # 通知配置
     "schedules.json",            # 时间策略
+    "schedule_pause.json",       # 时间策略暂停状态 {id: 到期epoch秒}（2026-11-30）
     "templates.json",            # 自定义提示词模板
     "notify_test_log.json",      # 通知测试记录
     "gate_blocks.json",          # 空答拦截审计

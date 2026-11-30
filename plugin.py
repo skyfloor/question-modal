@@ -643,6 +643,14 @@ SETTINGS_SCHEMA: dict[str, dict] = {
         "default": 200, "type": "int", "min": 0, "max": 1000, "scope": "global",
         "batch": 4, "label": "拦截记录条数",
     },
+    # ── 时间策略暂停时长（2026-11-30 boss 需求）─────────────────────
+    # 点「暂停」后当前生效策略临时失效的时长，只提供 5/10/30 分钟三档
+    # （前端行为参数下拉限定这三档，后端按 min/max 校验）。到期自动恢复，
+    # 暂停期间可再点一次「恢复」立即生效。
+    "schedule_pause_min": {
+        "default": 5, "type": "int", "min": 5, "max": 30,
+        "scope": "global", "batch": 4, "label": "暂停时长（分钟）",
+    },
     # ── 挂起自动释放（P0-1，2026-11-15）────────────────────────────
     #
     # 用户裁定（2026-11-15）：把原本硬编码的 30 分钟兜底超时做成可配，
@@ -2611,6 +2619,10 @@ def _iter_agent_chats() -> list[dict]:
 _PARAM_SETS_FILE = _store.resolve("parameter_sets.json")
 _NOTIFY_PROFILES_FILE = _store.resolve("notify_profiles.json")
 _SCHEDULES_FILE = _store.resolve("schedules.json")
+# 时间策略暂停状态（2026-11-30）：{schedule_id: pause_until_epoch}。
+# 到点按「读时判断」自动失效（now >= until 视为未暂停），无需后台线程；
+# 暂停中再点「恢复」直接删条目。独立文件不污染 schedules.json 的条目 schema。
+_SCHEDULE_PAUSE_FILE = _store.resolve("schedule_pause.json")
 
 # 参数组允许承载的字段（白名单）。刻意**不含**任何库级/全局类配置：
 # 参数组是「一套答题参数」，不是「另一份完整设置的副本」，否则策略就变成
@@ -2796,6 +2808,38 @@ def save_schedules(items: list[dict]) -> None:
     _write_lib(_SCHEDULES_FILE, [_sanitize_schedule(x) for x in items])
 
 
+def _load_schedule_pauses() -> dict[str, float]:
+    """读暂停状态 {schedule_id: 到期epoch秒}；文件损坏 = 无暂停（绝不阻断读配置）。"""
+    try:
+        if _SCHEDULE_PAUSE_FILE.is_file():
+            data = json.loads(_SCHEDULE_PAUSE_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return {str(k): float(v) for k, v in data.items()
+                        if isinstance(v, (int, float))}
+    except Exception:  # noqa: BLE001
+        logger.warning("question-modal: could not read schedule pauses", exc_info=True)
+    return {}
+
+
+def _save_schedule_pauses(state: dict[str, float]) -> None:
+    try:
+        _SCHEDULE_PAUSE_FILE.write_text(
+            json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        logger.warning("question-modal: could not write schedule pauses", exc_info=True)
+
+
+def schedule_pause_info() -> dict[str, dict]:
+    """给前端/API 的暂停视图：{schedule_id: {"until": epoch, "remain": 剩余秒}}，
+    到期的条目不返回。"""
+    now = time.time()
+    out: dict[str, dict] = {}
+    for sid, until in _load_schedule_pauses().items():
+        if until > now:
+            out[sid] = {"until": until, "remain": int(until - now)}
+    return out
+
+
 def _seconds_of(hhmm: str) -> int:
     """'HH:MM[:SS]' → 当天秒数。'24:00' 特殊处理为 86400（表示到当天结束）。
 
@@ -2829,20 +2873,30 @@ def match_schedule(now_seconds: int | None = None) -> dict | None:
     if now_seconds is None:
         lt = time.localtime()
         now_seconds = lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec
+    # 暂停中的策略（2026-11-30）：命中后若该 id 处于暂停期（到期 epoch > now）
+    # 则跳过、继续找下一条能命中的策略；全被暂停/无命中则回落基础配置。
+    pauses = _load_schedule_pauses()
+    now_epoch = time.time()
+
+    def _paused(sched: dict) -> bool:
+        until = pauses.get(str(sched.get("id") or ""))
+        return until is not None and until > now_epoch
+
     for sched in load_schedules():
         s = _seconds_of(sched.get("start"))
         e = _seconds_of(sched.get("end"))
         if s < 0 or e < 0:
             continue
+        hit = False
         if s == e:
-            return sched                      # 全天
-        if s < e:
-            if s <= now_seconds < e:
-                return sched
+            hit = True                        # 全天
+        elif s < e:
+            hit = s <= now_seconds < e
         else:
             # 跨零点：先看今天尾部，再看今天开头
-            if now_seconds >= s or now_seconds < e:
-                return sched
+            hit = now_seconds >= s or now_seconds < e
+        if hit and not _paused(sched):
+            return sched
     return None
 
 
@@ -4769,6 +4823,7 @@ def build_router() -> APIRouter:
                 "schedules": load_schedules(),
             },
             "active_id": (active or {}).get("id") if active else None,
+            "pauses": schedule_pause_info(),
         }
 
     @router.get("/param-sets")
@@ -4921,7 +4976,43 @@ def build_router() -> APIRouter:
             "ok": True,
             "items": items,
             "active_id": (active or {}).get("id") if active else None,
+            "pauses": schedule_pause_info(),
         }
+
+    @router.post("/schedules/pause")
+    async def post_schedule_pause(body: dict) -> dict:
+        """暂停/恢复一条时间策略（2026-11-30）。
+
+        body: {id, action: "pause"|"resume", minutes?}
+          pause  —— 时长取 `schedule_pause_min`（5/10/30 分钟），到期自动失效；
+          resume —— 删暂停条目，立即恢复。暂停期间 match_schedule 跳过该策略。
+        """
+        body = body or {}
+        sid = str(body.get("id") or "").strip()
+        if not sid:
+            raise HTTPException(status_code=400, detail="id is required")
+        if not any(x["id"] == sid for x in load_schedules()):
+            raise HTTPException(status_code=404, detail=f"时间策略不存在: {sid}")
+        action = str(body.get("action") or "pause").strip()
+        state = _load_schedule_pauses()
+        now = time.time()
+        if action == "resume":
+            state.pop(sid, None)
+            _save_schedule_pauses(state)
+            return {"ok": True, "paused": False,
+                    "active_id": (match_schedule() or {}).get("id")}
+        if action != "pause":
+            raise HTTPException(status_code=400, detail="action must be pause or resume")
+        try:
+            minutes = int(body.get("minutes") or 5)
+        except (TypeError, ValueError):
+            minutes = 5
+        if minutes not in (5, 10, 30):
+            minutes = 5
+        state[sid] = now + minutes * 60
+        _save_schedule_pauses(state)
+        return {"ok": True, "paused": True, "until": state[sid],
+                "active_id": (match_schedule() or {}).get("id")}
 
     @router.post("/schedules")
     async def post_schedule(body: dict) -> dict:

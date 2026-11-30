@@ -711,6 +711,15 @@ function injectStyles(): void {
       "flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".qm-set-tsbadge{flex:none;font-size:11px;line-height:1.6;padding:0 7px;",
       "border-radius:4px;background:var(--app-accent, #ff7f16);color:#fff;font-weight:600}",
+      // 暂停态（2026-11-30）：灰蓝配色，区别于生效中的橙色
+      ".qm-set-tscard.qm-set-tspaused{border-color:#94a3b8;background:var(--app-fill-subtle,#f8fafc)}",
+      ".qm-set-tspausedbadge{background:#64748b!important}",
+      ".qm-set-tscountdown{flex:none;font-size:12px;font-weight:600;color:#64748b;",
+      "font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 7px;",
+      "border-radius:5px;background:#eef2f7;border:1px solid #dbe3ec;white-space:nowrap}",
+      ".qm-set-tsbtn.qm-set-tspause{color:#475569;border-color:#cbd5e1}",
+      ".qm-set-tsbtn.qm-set-tsresume{color:#059669;border-color:#a7f3d0;background:#ecfdf5}",
+      ".qm-set-tsbtn.qm-set-tsresume:hover{color:#047857;border-color:#6ee7b7;background:#d1fae5}",
       // 时段：等宽字体 + nowrap。nowrap 必须有，否则「22:00 → 08:00 次日」
       // 会折成两行，卡高跳动、时段读起来断裂。
       ".qm-set-tstime{flex:none;font-size:12px;color:var(--app-text-secondary,#64748b);",
@@ -8171,6 +8180,8 @@ const settingsState: {
     schedules: any[];
     /** 当前命中的策略 id（null = 未命中 → 用基础配置） */
     activeId: string | null;
+    /** 暂停中的策略 {id: {until(epoch秒), remain(剩余秒)}}（2026-11-30） */
+    pauses: Record<string, { until: number; remain: number }>;
     /** 库操作进行中（防连点） */
     busy: boolean;
     /** 库操作结果提示（引用冲突等必须让用户看到原因） */
@@ -8211,6 +8222,7 @@ const settingsState: {
            exceeded: [], within: [], threshold: null, thrBusy: false,
            blocking: [], residual: [], resPage: 0, copied: "" },
   libs: { paramSets: [], notifyProfiles: [], schedules: [], activeId: null,
+          pauses: {} as Record<string, { until: number; remain: number }>,
           busy: false, msg: "", msgKind: "info" },
   runSub: "default",
   schedEdit: "",
@@ -8534,6 +8546,8 @@ async function loadLibraries(): Promise<boolean> {
   } else if (d.schedule !== undefined) {
     settingsState.libs.activeId = (d.schedule && d.schedule.id) || null;
   }
+  // 暂停状态（2026-11-30）：{id: {until, remain}}，用于卡片「暂停中」+倒计时
+  settingsState.libs.pauses = (d.pauses && typeof d.pauses === "object") ? d.pauses : {};
   settingsRenderPanel();
   return true;
 }
@@ -8620,6 +8634,23 @@ async function deleteSchedule(id: string): Promise<boolean> {
   settingsRenderPanel();
   const d = await libRequest(
     "/question-modal/schedules?id=" + encodeURIComponent(id), { method: "DELETE" });
+  settingsState.libs.busy = false;
+  if (!d) return false;
+  await loadLibraries();
+  return true;
+}
+
+/** 暂停/恢复一条时间策略（2026-11-30）。
+ *  pause 时读行为参数 schedule_pause_min（5/10/30 分钟）随请求发给后端；
+ *  resume 时后端删除暂停条目。两种都重新拉 libraries 刷新徽标与 activeId。 */
+async function toggleSchedulePause(id: string, paused: boolean): Promise<boolean> {
+  settingsState.libs.busy = true;
+  settingsRenderPanel();
+  const minutes = Number(cfgValue("schedule_pause_min", 5, "global")) || 5;
+  const d = await libRequest("/question-modal/schedules/pause", {
+    method: "POST",
+    body: { id, action: paused ? "resume" : "pause", minutes },
+  });
   settingsState.libs.busy = false;
   if (!d) return false;
   await loadLibraries();
@@ -9495,8 +9526,43 @@ function loadSessionPrefsIntoSettings(): void {
   }).catch(() => { _sessLoading = false; });
 }
 
+// 暂停倒计时定时器（2026-11-30）：只在设置面板打开且有暂停策略时每秒重绘，
+// 让「暂停 mm:ss」实时递减；到点后端自然失效，前端下次重绘即消失。
+let _qmPauseTick: any = null;
+function qmSyncPauseTicker(): void {
+  const on = settingsState.visible && Object.keys(settingsState.libs.pauses || {}).length > 0;
+  if (!on) {
+    if (_qmPauseTick) {
+      const C: any = (typeof window !== "undefined" && (window as any).clearInterval)
+        ? window : (typeof globalThis !== "undefined" ? globalThis : null);
+      if (C && C.clearInterval) C.clearInterval(_qmPauseTick);
+      _qmPauseTick = null;
+    }
+    return;
+  }
+  if (_qmPauseTick) return;
+  const S: any = (typeof window !== "undefined" && typeof (window as any).setInterval === "function")
+    ? window : (typeof globalThis !== "undefined" && typeof (globalThis as any).setInterval === "function"
+      ? globalThis : null);
+  if (!S) return;
+  _qmPauseTick = S.setInterval(() => {
+    // 到期项就地清掉，触发 ticker 自动停止；否则仅重绘倒数秒数。
+    const nowSec = Date.now();
+    let changed = false;
+    for (const sid of Object.keys(settingsState.libs.pauses)) {
+      if (settingsState.libs.pauses[sid].until * 1000 <= nowSec) {
+        delete settingsState.libs.pauses[sid];
+        changed = true;
+      }
+    }
+    if (changed) void loadLibraries();   // 到期后重新拉一次，刷新 activeId 徽标
+    else settingsRenderPanel();
+  }, 1000);
+}
+
 function settingsRenderPanel(): void {
   const R = host().React;
+  qmSyncPauseTicker();
   const ReactDOM = host().ReactDOM;
   if (!R) return;
   if (!ReactDOM || typeof ReactDOM.render !== "function") {
@@ -10810,17 +10876,27 @@ function renderScheduleCard(
   R: any, item: any, idx: number,
   ctx: {
     activeId: string | null;
+    pauses: Record<string, { until: number; remain: number }>;
     editing: boolean;
     draft: any;
     paramSets: any[];
     notifyProfiles: any[];
     busy: boolean;
+    nowSec: number;
   },
 ): any {
   const id = String(item.id || "");
   const isHit = !!ctx.activeId && ctx.activeId === id;
+  // 暂停中：后端 match_schedule 会跳过，所以这条此刻 activeId 不会等于它；
+  // 但用户仍需在卡片上看到「暂停中」+倒计时+「恢复」按钮。
+  const pause = ctx.pauses[id];
+  const isPaused = !!pause && pause.remain > 0;
+  const remainSec = isPaused ? Math.max(0, Math.ceil((pause.until * 1000 - ctx.nowSec) / 1000)) : 0;
+  const mm = String(Math.floor(remainSec / 60)).padStart(2, "0");
+  const ss = String(remainSec % 60).padStart(2, "0");
   const cls = "qm-set-tscard"
     + (isHit ? " qm-set-tshit" : "")
+    + (isPaused ? " qm-set-tspaused" : "")
     + (ctx.editing ? " qm-set-tsedit" : "");
 
   // ── 编辑态 ──────────────────────────────────────────────────────
@@ -10964,10 +11040,25 @@ function renderScheduleCard(
       R.createElement("span", { key: "n", className: "qm-set-tsname" },
         String(item.name || "未命名策略")),
       isHit ? R.createElement("span", { key: "b", className: "qm-set-tsbadge" }, "生效中") : null,
+      isPaused ? R.createElement("span", { key: "bp", className: "qm-set-tsbadge qm-set-tspausedbadge" },
+        "暂停中") : null,
       R.createElement("span", { key: "t", style: { display: "contents" } },
         tsTimeNode(R, item.start, item.end)),
       R.createElement("span", { key: "s", className: "qm-set-tssp" }),
       R.createElement("div", { key: "a", className: "qm-set-tsacts" }, [
+        // 暂停倒计时（暂停中显示，如「暂停 04:37」）
+        isPaused ? R.createElement("span", {
+          key: "cd", className: "qm-set-tscountdown", "data-qm-ts-countdown": id,
+        }, "暂停 " + mm + ":" + ss) : null,
+        // 暂停/恢复按钮：仅命中或暂停中的卡显示（Q3 裁定）
+        (isHit || isPaused) ? R.createElement("button", {
+          key: "p", type: "button",
+          className: "qm-set-tsbtn qm-set-tspause" + (isPaused ? " qm-set-tsresume" : ""),
+          "data-qm-ts-pause": id,
+          title: isPaused ? "立即恢复这条策略" : "暂停当前生效策略（可在行为参数设置时长）",
+          disabled: !!ctx.busy,
+          onClick: () => { void toggleSchedulePause(id, isPaused); },
+        }, isPaused ? "▶ 恢复" : "⏸ 暂停") : null,
         R.createElement("button", {
           key: "e", type: "button", className: "qm-set-tsbtn",
           "data-qm-ts-edit": id,
@@ -11079,6 +11170,8 @@ function tsTabBody(R: any): any[] {
     const cards = lib.schedules.map((it: any, i: number) =>
       renderScheduleCard(R, it, i, {
         activeId: lib.activeId,
+        pauses: lib.pauses || {},
+        nowSec: Date.now(),
         editing: settingsState.schedEdit === String(it.id),
         draft: settingsState.schedDraft,
         paramSets: lib.paramSets,
@@ -11089,6 +11182,8 @@ function tsTabBody(R: any): any[] {
     if (settingsState.schedEdit === "__new__" && settingsState.schedDraft) {
       cards.push(renderScheduleCard(R, {}, lib.schedules.length, {
         activeId: lib.activeId,
+        pauses: {},
+        nowSec: Date.now(),
         editing: true,
         draft: settingsState.schedDraft,
         paramSets: lib.paramSets,
@@ -11751,6 +11846,16 @@ function behaviorCategory(R: any, scope: string): any[] {
     setSelect(R, "sel6", LOG_LABEL[lgv] || "最近 200 条（默认）", LOG_OPTS,
       (lb: string) => cfgEdit("gate_log_limit", LOG_MAP[lb] ?? 200), false),
     "用于排查卡住问题；“不保留”= 不记录", "global", scope));
+
+  // 暂停时长（2026-11-30 boss 需求 3）：时间策略卡片「暂停」按钮的倒计时时长。
+  const PAUSE_OPTS = ["5 分钟", "10 分钟", "30 分钟"];
+  const PAUSE_BY_LABEL: Record<string, number> = { "5 分钟": 5, "10 分钟": 10, "30 分钟": 30 };
+  const PAUSE_LABEL: Record<number, string> = { 5: "5 分钟", 10: "10 分钟", 30: "30 分钟" };
+  const pv = Number(cfgValue("schedule_pause_min", 5, "global"));
+  kids.push(setRow(R, "ps1", "暂停时长",
+    setSelect(R, "selps", PAUSE_LABEL[pv] || "5 分钟", PAUSE_OPTS,
+      (lb: string) => cfgEdit("schedule_pause_min", PAUSE_BY_LABEL[lb] ?? 5), false),
+    "时间策略「暂停」的倒计时时长；暂停期间策略失效、回落默认参数", "global", scope));
 
   return kids;
 }
