@@ -1,12 +1,12 @@
-var vi = Object.defineProperty;
-var os = (t) => {
+var wi = Object.defineProperty;
+var is = (t) => {
   throw TypeError(t);
 };
-var wi = (t, e, n) => e in t ? vi(t, e, { enumerable: !0, configurable: !0, writable: !0, value: n }) : t[e] = n;
-var G = (t, e, n) => wi(t, typeof e != "symbol" ? e + "" : e, n), qi = (t, e, n) => e.has(t) || os("Cannot " + n);
-var is = (t, e, n) => e.has(t) ? os("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, n);
-var An = (t, e, n) => (qi(t, e, "access private method"), n);
-function hr() {
+var qi = (t, e, n) => e in t ? wi(t, e, { enumerable: !0, configurable: !0, writable: !0, value: n }) : t[e] = n;
+var G = (t, e, n) => qi(t, typeof e != "symbol" ? e + "" : e, n), Ei = (t, e, n) => e.has(t) || is("Cannot " + n);
+var ls = (t, e, n) => e.has(t) ? is("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, n);
+var An = (t, e, n) => (Ei(t, e, "access private method"), n);
+function br() {
   return {
     async: !1,
     breaks: !1,
@@ -20,43 +20,43 @@ function hr() {
     walkTokens: null
   };
 }
-let gt = hr();
-function Ps(t) {
+let gt = br();
+function Bs(t) {
   gt = t;
 }
-const Bs = /[&<>"']/, Ei = new RegExp(Bs.source, "g"), Ms = /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/, Si = new RegExp(Ms.source, "g"), _i = {
+const Ms = /[&<>"']/, Si = new RegExp(Ms.source, "g"), Ls = /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/, _i = new RegExp(Ls.source, "g"), Ni = {
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
   '"': "&quot;",
   "'": "&#39;"
-}, ls = (t) => _i[t];
+}, cs = (t) => Ni[t];
 function qe(t, e) {
   if (e) {
-    if (Bs.test(t))
-      return t.replace(Ei, ls);
-  } else if (Ms.test(t))
-    return t.replace(Si, ls);
+    if (Ms.test(t))
+      return t.replace(Si, cs);
+  } else if (Ls.test(t))
+    return t.replace(_i, cs);
   return t;
 }
-const Ni = /&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/ig;
-function Ci(t) {
-  return t.replace(Ni, (e, n) => (n = n.toLowerCase(), n === "colon" ? ":" : n.charAt(0) === "#" ? n.charAt(1) === "x" ? String.fromCharCode(parseInt(n.substring(2), 16)) : String.fromCharCode(+n.substring(1)) : ""));
+const Ci = /&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/ig;
+function Ti(t) {
+  return t.replace(Ci, (e, n) => (n = n.toLowerCase(), n === "colon" ? ":" : n.charAt(0) === "#" ? n.charAt(1) === "x" ? String.fromCharCode(parseInt(n.substring(2), 16)) : String.fromCharCode(+n.substring(1)) : ""));
 }
-const Ti = /(^|[^\[])\^/g;
+const zi = /(^|[^\[])\^/g;
 function K(t, e) {
   let n = typeof t == "string" ? t : t.source;
   e = e || "";
   const a = {
     replace: (r, o) => {
       let s = typeof o == "string" ? o : o.source;
-      return s = s.replace(Ti, "$1"), n = n.replace(r, s), a;
+      return s = s.replace(zi, "$1"), n = n.replace(r, s), a;
     },
     getRegex: () => new RegExp(n, e)
   };
   return a;
 }
-function cs(t) {
+function ds(t) {
   try {
     t = encodeURI(t).replace(/%25/g, "%");
   } catch {
@@ -65,7 +65,7 @@ function cs(t) {
   return t;
 }
 const tn = { exec: () => null };
-function ds(t, e) {
+function ps(t, e) {
   const n = t.replace(/\|/g, (o, s, d) => {
     let i = !1, f = s;
     for (; --f >= 0 && d[f] === "\\"; )
@@ -92,7 +92,7 @@ function On(t, e, n) {
     r++;
   return t.slice(0, a - r);
 }
-function zi(t, e) {
+function Ii(t, e) {
   if (t.indexOf(e[1]) === -1)
     return -1;
   let n = 0;
@@ -105,7 +105,7 @@ function zi(t, e) {
       return a;
   return -1;
 }
-function ps(t, e, n, a) {
+function ms(t, e, n, a) {
   const r = e.href, o = e.title ? qe(e.title) : null, s = t[1].replace(/\\([\[\]])/g, "$1");
   if (t[0].charAt(0) !== "!") {
     a.state.inLink = !0;
@@ -127,7 +127,7 @@ function ps(t, e, n, a) {
     text: qe(s)
   };
 }
-function Ii(t, e) {
+function Ai(t, e) {
   const n = t.match(/^(\s+)(?:```)/);
   if (n === null)
     return e;
@@ -142,7 +142,7 @@ function Ii(t, e) {
   }).join(`
 `);
 }
-class Hn {
+class Un {
   // set by the lexer
   constructor(e) {
     G(this, "options");
@@ -175,7 +175,7 @@ class Hn {
   fences(e) {
     const n = this.rules.block.fences.exec(e);
     if (n) {
-      const a = n[0], r = Ii(a, n[3] || "");
+      const a = n[0], r = Ai(a, n[3] || "");
       return {
         type: "code",
         raw: a,
@@ -325,7 +325,7 @@ class Hn {
     const n = this.rules.block.table.exec(e);
     if (!n || !/[:|]/.test(n[2]))
       return;
-    const a = ds(n[1]), r = n[2].replace(/^\||\| *$/g, "").split("|"), o = n[3] && n[3].trim() ? n[3].replace(/\n[ \t]*$/, "").split(`
+    const a = ps(n[1]), r = n[2].replace(/^\||\| *$/g, "").split("|"), o = n[3] && n[3].trim() ? n[3].replace(/\n[ \t]*$/, "").split(`
 `) : [], s = {
       type: "table",
       raw: n[0],
@@ -342,7 +342,7 @@ class Hn {
           tokens: this.lexer.inline(d)
         });
       for (const d of o)
-        s.rows.push(ds(d, s.header.length).map((i) => ({
+        s.rows.push(ps(d, s.header.length).map((i) => ({
           text: i,
           tokens: this.lexer.inline(i)
         })));
@@ -415,7 +415,7 @@ class Hn {
         if ((a.length - s.length) % 2 === 0)
           return;
       } else {
-        const s = zi(n[2], "()");
+        const s = Ii(n[2], "()");
         if (s > -1) {
           const i = (n[0].indexOf("!") === 0 ? 5 : 4) + n[1].length + s;
           n[2] = n[2].substring(0, s), n[0] = n[0].substring(0, i).trim(), n[3] = "";
@@ -427,7 +427,7 @@ class Hn {
         s && (r = s[1], o = s[3]);
       } else
         o = n[3] ? n[3].slice(1, -1) : "";
-      return r = r.trim(), /^</.test(r) && (this.options.pedantic && !/>$/.test(a) ? r = r.slice(1) : r = r.slice(1, -1)), ps(n, {
+      return r = r.trim(), /^</.test(r) && (this.options.pedantic && !/>$/.test(a) ? r = r.slice(1) : r = r.slice(1, -1)), ms(n, {
         href: r && r.replace(this.rules.inline.anyPunctuation, "$1"),
         title: o && o.replace(this.rules.inline.anyPunctuation, "$1")
       }, n[0], this.lexer);
@@ -445,7 +445,7 @@ class Hn {
           text: s
         };
       }
-      return ps(a, o, a[0], this.lexer);
+      return ms(a, o, a[0], this.lexer);
     }
   }
   emStrong(e, n, a = "") {
@@ -579,79 +579,79 @@ class Hn {
     }
   }
 }
-const Ai = /^(?: *(?:\n|$))+/, Oi = /^( {4}[^\n]+(?:\n(?: *(?:\n|$))*)?)+/, $i = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/, sn = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/, Pi = /^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/, Ls = /(?:[*+-]|\d{1,9}[.)])/, js = K(/^(?!bull |blockCode|fences|blockquote|heading|html)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html))+?)\n {0,3}(=+|-+) *(?:\n+|$)/).replace(/bull/g, Ls).replace(/blockCode/g, / {4}/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).getRegex(), br = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/, Bi = /^[^\n]+/, yr = /(?!\s*\])(?:\\.|[^\[\]\\])+/, Mi = K(/^ {0,3}\[(label)\]: *(?:\n *)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n *)?| *\n *)(title))? *(?:\n+|$)/).replace("label", yr).replace("title", /(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(), Li = K(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g, Ls).getRegex(), Rn = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul", xr = /<!--(?:-?>|[\s\S]*?(?:-->|$))/, ji = K("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n *)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$))", "i").replace("comment", xr).replace("tag", Rn).replace("attribute", / +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(), Ds = K(br).replace("hr", sn).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", Rn).getRegex(), Di = K(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph", Ds).getRegex(), kr = {
-  blockquote: Di,
-  code: Oi,
-  def: Mi,
-  fences: $i,
-  heading: Pi,
+const Oi = /^(?: *(?:\n|$))+/, $i = /^( {4}[^\n]+(?:\n(?: *(?:\n|$))*)?)+/, Pi = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/, sn = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/, Bi = /^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/, js = /(?:[*+-]|\d{1,9}[.)])/, Ds = K(/^(?!bull |blockCode|fences|blockquote|heading|html)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html))+?)\n {0,3}(=+|-+) *(?:\n+|$)/).replace(/bull/g, js).replace(/blockCode/g, / {4}/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).getRegex(), yr = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/, Mi = /^[^\n]+/, xr = /(?!\s*\])(?:\\.|[^\[\]\\])+/, Li = K(/^ {0,3}\[(label)\]: *(?:\n *)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n *)?| *\n *)(title))? *(?:\n+|$)/).replace("label", xr).replace("title", /(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(), ji = K(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g, js).getRegex(), ea = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul", kr = /<!--(?:-?>|[\s\S]*?(?:-->|$))/, Di = K("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n *)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$))", "i").replace("comment", kr).replace("tag", ea).replace("attribute", / +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(), Fs = K(yr).replace("hr", sn).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", ea).getRegex(), Fi = K(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph", Fs).getRegex(), vr = {
+  blockquote: Fi,
+  code: $i,
+  def: Li,
+  fences: Pi,
+  heading: Bi,
   hr: sn,
-  html: ji,
-  lheading: js,
-  list: Li,
-  newline: Ai,
-  paragraph: Ds,
+  html: Di,
+  lheading: Ds,
+  list: ji,
+  newline: Oi,
+  paragraph: Fs,
   table: tn,
-  text: Bi
-}, ms = K("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", sn).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", " {4}[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", Rn).getRegex(), Fi = {
-  ...kr,
-  table: ms,
-  paragraph: K(br).replace("hr", sn).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", ms).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", Rn).getRegex()
-}, Wi = {
-  ...kr,
-  html: K(`^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))`).replace("comment", xr).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),
+  text: Mi
+}, us = K("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", sn).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", " {4}[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", ea).getRegex(), Wi = {
+  ...vr,
+  table: us,
+  paragraph: K(yr).replace("hr", sn).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", us).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", ea).getRegex()
+}, Ki = {
+  ...vr,
+  html: K(`^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))`).replace("comment", kr).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),
   def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,
   heading: /^(#{1,6})(.*)(?:\n+|$)/,
   fences: tn,
   // fences not supported
   lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,
-  paragraph: K(br).replace("hr", sn).replace("heading", ` *#{1,6} *[^
-]`).replace("lheading", js).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").getRegex()
-}, Fs = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/, Ki = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/, Ws = /^( {2,}|\\)\n(?!\s*$)/, Hi = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/, on = "\\p{P}\\p{S}", Ui = K(/^((?![*_])[\spunctuation])/, "u").replace(/punctuation/g, on).getRegex(), Gi = /\[[^[\]]*?\]\([^\(\)]*?\)|`[^`]*?`|<[^<>]*?>/g, Ji = K(/^(?:\*+(?:((?!\*)[punct])|[^\s*]))|^_+(?:((?!_)[punct])|([^\s_]))/, "u").replace(/punct/g, on).getRegex(), Zi = K("^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)[punct](\\*+)(?=[\\s]|$)|[^punct\\s](\\*+)(?!\\*)(?=[punct\\s]|$)|(?!\\*)[punct\\s](\\*+)(?=[^punct\\s])|[\\s](\\*+)(?!\\*)(?=[punct])|(?!\\*)[punct](\\*+)(?!\\*)(?=[punct])|[^punct\\s](\\*+)(?=[^punct\\s])", "gu").replace(/punct/g, on).getRegex(), Qi = K("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)[punct](_+)(?=[\\s]|$)|[^punct\\s](_+)(?!_)(?=[punct\\s]|$)|(?!_)[punct\\s](_+)(?=[^punct\\s])|[\\s](_+)(?!_)(?=[punct])|(?!_)[punct](_+)(?!_)(?=[punct])", "gu").replace(/punct/g, on).getRegex(), Vi = K(/\\([punct])/, "gu").replace(/punct/g, on).getRegex(), Xi = K(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(), Yi = K(xr).replace("(?:-->|$)", "-->").getRegex(), Ri = K("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", Yi).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(), Un = /(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/, el = K(/^!?\[(label)\]\(\s*(href)(?:\s+(title))?\s*\)/).replace("label", Un).replace("href", /<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/).replace("title", /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(), Ks = K(/^!?\[(label)\]\[(ref)\]/).replace("label", Un).replace("ref", yr).getRegex(), Hs = K(/^!?\[(ref)\](?:\[\])?/).replace("ref", yr).getRegex(), tl = K("reflink|nolink(?!\\()", "g").replace("reflink", Ks).replace("nolink", Hs).getRegex(), vr = {
+  paragraph: K(yr).replace("hr", sn).replace("heading", ` *#{1,6} *[^
+]`).replace("lheading", Ds).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").getRegex()
+}, Ws = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/, Hi = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/, Ks = /^( {2,}|\\)\n(?!\s*$)/, Ui = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/, on = "\\p{P}\\p{S}", Gi = K(/^((?![*_])[\spunctuation])/, "u").replace(/punctuation/g, on).getRegex(), Ji = /\[[^[\]]*?\]\([^\(\)]*?\)|`[^`]*?`|<[^<>]*?>/g, Zi = K(/^(?:\*+(?:((?!\*)[punct])|[^\s*]))|^_+(?:((?!_)[punct])|([^\s_]))/, "u").replace(/punct/g, on).getRegex(), Qi = K("^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)[punct](\\*+)(?=[\\s]|$)|[^punct\\s](\\*+)(?!\\*)(?=[punct\\s]|$)|(?!\\*)[punct\\s](\\*+)(?=[^punct\\s])|[\\s](\\*+)(?!\\*)(?=[punct])|(?!\\*)[punct](\\*+)(?!\\*)(?=[punct])|[^punct\\s](\\*+)(?=[^punct\\s])", "gu").replace(/punct/g, on).getRegex(), Vi = K("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)[punct](_+)(?=[\\s]|$)|[^punct\\s](_+)(?!_)(?=[punct\\s]|$)|(?!_)[punct\\s](_+)(?=[^punct\\s])|[\\s](_+)(?!_)(?=[punct])|(?!_)[punct](_+)(?!_)(?=[punct])", "gu").replace(/punct/g, on).getRegex(), Xi = K(/\\([punct])/, "gu").replace(/punct/g, on).getRegex(), Yi = K(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(), Ri = K(kr).replace("(?:-->|$)", "-->").getRegex(), el = K("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", Ri).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(), Gn = /(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/, tl = K(/^!?\[(label)\]\(\s*(href)(?:\s+(title))?\s*\)/).replace("label", Gn).replace("href", /<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/).replace("title", /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(), Hs = K(/^!?\[(label)\]\[(ref)\]/).replace("label", Gn).replace("ref", xr).getRegex(), Us = K(/^!?\[(ref)\](?:\[\])?/).replace("ref", xr).getRegex(), nl = K("reflink|nolink(?!\\()", "g").replace("reflink", Hs).replace("nolink", Us).getRegex(), wr = {
   _backpedal: tn,
   // only used for GFM url
-  anyPunctuation: Vi,
-  autolink: Xi,
-  blockSkip: Gi,
-  br: Ws,
-  code: Ki,
+  anyPunctuation: Xi,
+  autolink: Yi,
+  blockSkip: Ji,
+  br: Ks,
+  code: Hi,
   del: tn,
-  emStrongLDelim: Ji,
-  emStrongRDelimAst: Zi,
-  emStrongRDelimUnd: Qi,
-  escape: Fs,
-  link: el,
-  nolink: Hs,
-  punctuation: Ui,
-  reflink: Ks,
-  reflinkSearch: tl,
-  tag: Ri,
-  text: Hi,
+  emStrongLDelim: Zi,
+  emStrongRDelimAst: Qi,
+  emStrongRDelimUnd: Vi,
+  escape: Ws,
+  link: tl,
+  nolink: Us,
+  punctuation: Gi,
+  reflink: Hs,
+  reflinkSearch: nl,
+  tag: el,
+  text: Ui,
   url: tn
-}, nl = {
-  ...vr,
-  link: K(/^!?\[(label)\]\((.*?)\)/).replace("label", Un).getRegex(),
-  reflink: K(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", Un).getRegex()
-}, ur = {
-  ...vr,
-  escape: K(Fs).replace("])", "~|])").getRegex(),
+}, al = {
+  ...wr,
+  link: K(/^!?\[(label)\]\((.*?)\)/).replace("label", Gn).getRegex(),
+  reflink: K(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", Gn).getRegex()
+}, fr = {
+  ...wr,
+  escape: K(Ws).replace("])", "~|])").getRegex(),
   url: K(/^((?:ftp|https?):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/, "i").replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),
   _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,
   del: /^(~~?)(?=[^\s~])([\s\S]*?[^\s~])\1(?=[^~]|$)/,
   text: /^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|https?:\/\/|ftp:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/
-}, al = {
-  ...ur,
-  br: K(Ws).replace("{2,}", "*").getRegex(),
-  text: K(ur.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex()
+}, rl = {
+  ...fr,
+  br: K(Ks).replace("{2,}", "*").getRegex(),
+  text: K(fr.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex()
 }, $n = {
-  normal: kr,
-  gfm: Fi,
-  pedantic: Wi
-}, Ht = {
   normal: vr,
-  gfm: ur,
-  breaks: al,
-  pedantic: nl
+  gfm: Wi,
+  pedantic: Ki
+}, Ht = {
+  normal: wr,
+  gfm: fr,
+  breaks: rl,
+  pedantic: al
 };
 class je {
   constructor(e) {
@@ -660,7 +660,7 @@ class je {
     G(this, "state");
     G(this, "tokenizer");
     G(this, "inlineQueue");
-    this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || gt, this.options.tokenizer = this.options.tokenizer || new Hn(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = {
+    this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || gt, this.options.tokenizer = this.options.tokenizer || new Un(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = {
       inLink: !1,
       inRawBlock: !1,
       top: !0
@@ -876,7 +876,7 @@ class je {
     return n;
   }
 }
-class Gn {
+class Jn {
   constructor(e) {
     G(this, "options");
     this.options = e || gt;
@@ -958,7 +958,7 @@ ${e}</tr>
     return `<del>${e}</del>`;
   }
   link(e, n, a) {
-    const r = cs(e);
+    const r = ds(e);
     if (r === null)
       return a;
     e = r;
@@ -966,7 +966,7 @@ ${e}</tr>
     return n && (o += ' title="' + n + '"'), o += ">" + a + "</a>", o;
   }
   image(e, n, a) {
-    const r = cs(e);
+    const r = ds(e);
     if (r === null)
       return a;
     e = r;
@@ -977,7 +977,7 @@ ${e}</tr>
     return e;
   }
 }
-class wr {
+class qr {
   // no need for block level renderers
   strong(e) {
     return e;
@@ -1012,7 +1012,7 @@ class De {
     G(this, "options");
     G(this, "renderer");
     G(this, "textRenderer");
-    this.options = e || gt, this.options.renderer = this.options.renderer || new Gn(), this.renderer = this.options.renderer, this.renderer.options = this.options, this.textRenderer = new wr();
+    this.options = e || gt, this.options.renderer = this.options.renderer || new Jn(), this.renderer = this.options.renderer, this.renderer.options = this.options, this.textRenderer = new qr();
   }
   /**
    * Static Parse Method
@@ -1049,7 +1049,7 @@ class De {
         }
         case "heading": {
           const s = o;
-          a += this.renderer.heading(this.parseInline(s.tokens), s.depth, Ci(this.parseInline(s.tokens, this.textRenderer)));
+          a += this.renderer.heading(this.parseInline(s.tokens), s.depth, Ti(this.parseInline(s.tokens, this.textRenderer)));
           continue;
         }
         case "code": {
@@ -1230,19 +1230,19 @@ G(nn, "passThroughHooks", /* @__PURE__ */ new Set([
   "postprocess",
   "processAllTokens"
 ]));
-var ft, fr, Us;
-class rl {
+var ft, gr, Gs;
+class sl {
   constructor(...e) {
-    is(this, ft);
-    G(this, "defaults", hr());
+    ls(this, ft);
+    G(this, "defaults", br());
     G(this, "options", this.setOptions);
-    G(this, "parse", An(this, ft, fr).call(this, je.lex, De.parse));
-    G(this, "parseInline", An(this, ft, fr).call(this, je.lexInline, De.parseInline));
+    G(this, "parse", An(this, ft, gr).call(this, je.lex, De.parse));
+    G(this, "parseInline", An(this, ft, gr).call(this, je.lexInline, De.parseInline));
     G(this, "Parser", De);
-    G(this, "Renderer", Gn);
-    G(this, "TextRenderer", wr);
+    G(this, "Renderer", Jn);
+    G(this, "TextRenderer", qr);
     G(this, "Lexer", je);
-    G(this, "Tokenizer", Hn);
+    G(this, "Tokenizer", Un);
     G(this, "Hooks", nn);
     this.use(...e);
   }
@@ -1300,7 +1300,7 @@ class rl {
         }
         "childTokens" in o && o.childTokens && (n.childTokens[o.name] = o.childTokens);
       }), r.extensions = n), a.renderer) {
-        const o = this.defaults.renderer || new Gn(this.defaults);
+        const o = this.defaults.renderer || new Jn(this.defaults);
         for (const s in a.renderer) {
           if (!(s in o))
             throw new Error(`renderer '${s}' does not exist`);
@@ -1315,7 +1315,7 @@ class rl {
         r.renderer = o;
       }
       if (a.tokenizer) {
-        const o = this.defaults.tokenizer || new Hn(this.defaults);
+        const o = this.defaults.tokenizer || new Un(this.defaults);
         for (const s in a.tokenizer) {
           if (!(s in o))
             throw new Error(`tokenizer '${s}' does not exist`);
@@ -1369,11 +1369,11 @@ class rl {
     return De.parse(e, n ?? this.defaults);
   }
 }
-ft = new WeakSet(), fr = function(e, n) {
+ft = new WeakSet(), gr = function(e, n) {
   return (a, r) => {
     const o = { ...r }, s = { ...this.defaults, ...o };
     this.defaults.async === !0 && o.async === !1 && (s.silent || console.warn("marked(): The async option was set to true by an extension. The async: false option sent to parse will be ignored."), s.async = !0);
-    const d = An(this, ft, Us).call(this, !!s.silent, !!s.async);
+    const d = An(this, ft, Gs).call(this, !!s.silent, !!s.async);
     if (typeof a > "u" || a === null)
       return d(new Error("marked(): input parameter is undefined or null"));
     if (typeof a != "string")
@@ -1390,7 +1390,7 @@ ft = new WeakSet(), fr = function(e, n) {
       return d(i);
     }
   };
-}, Us = function(e, n) {
+}, Gs = function(e, n) {
   return (a) => {
     if (a.message += `
 Please report this to https://github.com/markedjs/marked.`, e) {
@@ -1402,17 +1402,17 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     throw a;
   };
 };
-const ut = new rl();
+const ut = new sl();
 function W(t, e) {
   return ut.parse(t, e);
 }
 W.options = W.setOptions = function(t) {
-  return ut.setOptions(t), W.defaults = ut.defaults, Ps(W.defaults), W;
+  return ut.setOptions(t), W.defaults = ut.defaults, Bs(W.defaults), W;
 };
-W.getDefaults = hr;
+W.getDefaults = br;
 W.defaults = gt;
 W.use = function(...t) {
-  return ut.use(...t), W.defaults = ut.defaults, Ps(W.defaults), W;
+  return ut.use(...t), W.defaults = ut.defaults, Bs(W.defaults), W;
 };
 W.walkTokens = function(t, e) {
   return ut.walkTokens(t, e);
@@ -1420,11 +1420,11 @@ W.walkTokens = function(t, e) {
 W.parseInline = ut.parseInline;
 W.Parser = De;
 W.parser = De.parse;
-W.Renderer = Gn;
-W.TextRenderer = wr;
+W.Renderer = Jn;
+W.TextRenderer = qr;
 W.Lexer = je;
 W.lexer = je.lex;
-W.Tokenizer = Hn;
+W.Tokenizer = Un;
 W.Hooks = nn;
 W.parse = W;
 W.options;
@@ -1434,25 +1434,25 @@ W.walkTokens;
 W.parseInline;
 De.parse;
 je.lex;
-const Gs = "question-modal", us = "question_modal", Qa = 3, fs = "gate-v2@2026.10.21";
+const Js = "question-modal", fs = "question_modal", Va = 3, gs = "gate-v2@2026.10.21";
 function ze() {
   var t;
   return ((t = window.QwenPaw) == null ? void 0 : t.host) || {};
 }
-function sl() {
+function ol() {
   var t;
   return ((t = window.QwenPaw) == null ? void 0 : t.chat) || null;
 }
 function Re() {
   return ze().antd || {};
 }
-function ol() {
+function il() {
   return ze().antdIcons || {};
 }
-const il = ["FormOutlined", "ProfileOutlined", "CheckSquareOutlined"];
-function Va(t) {
-  const e = ol();
-  for (const n of il) {
+const ll = ["FormOutlined", "ProfileOutlined", "CheckSquareOutlined"];
+function Xa(t) {
+  const e = il();
+  for (const n of ll) {
     const a = e[n];
     if (a)
       return t.createElement(a, {
@@ -1461,7 +1461,7 @@ function Va(t) {
   }
   return t.createElement("span", { style: { color: "var(--app-accent, #ff7f16)" } }, "📋");
 }
-function ll() {
+function cl() {
   try {
     const t = "question-modal-styles";
     if (document.getElementById(t)) return;
@@ -2345,9 +2345,9 @@ function M(t) {
   }
   return "/api" + t;
 }
-let ea = "", Js = "";
-function qr(t, e) {
-  t && (Js = t), e && (ea = e);
+let ta = "", Zs = "";
+function Er(t, e) {
+  t && (Zs = t), e && (ta = e);
 }
 function L() {
   const t = { "Content-Type": "application/json" };
@@ -2355,7 +2355,7 @@ function L() {
     const e = ze(), n = typeof e.getApiToken == "function" ? e.getApiToken() : "";
     n && (t.Authorization = "Bearer " + n);
     let a = typeof e.getSelectedAgentId == "function" ? e.getSelectedAgentId() : "";
-    a || (a = ea), a && (t["X-Agent-Id"] = a);
+    a || (a = ta), a && (t["X-Agent-Id"] = a);
   } catch {
   }
   return t;
@@ -2376,14 +2376,14 @@ function ln() {
     if (e && e[1]) return e[1].toLowerCase();
   } catch {
   }
-  return Js;
+  return Zs;
 }
 globalThis.__qmSessionProbe = ln;
-let gs = null;
-function cl() {
-  if (gs) return;
+let hs = null;
+function dl() {
+  if (hs) return;
   const t = typeof window < "u" && typeof window.setInterval == "function" ? window : typeof globalThis < "u" && typeof globalThis.setInterval == "function" ? globalThis : null;
-  t && (gs = t.setInterval(() => {
+  t && (hs = t.setInterval(() => {
     try {
       fetch(M("/heartbeat"), {
         method: "POST",
@@ -2395,26 +2395,26 @@ function cl() {
     }
   }, 3e4));
 }
-cl();
+dl();
 function Ut() {
   try {
     const t = ze(), e = typeof t.getSelectedAgentId == "function" && t.getSelectedAgentId() || "";
     if (e) return e;
   } catch {
   }
-  return ea;
+  return ta;
 }
-const Xa = {};
-async function dl(t, e, n) {
-  if (typeof window > "u" || Xa[t]) return "skipped";
+const Ya = {};
+async function pl(t, e, n) {
+  if (typeof window > "u" || Ya[t]) return "skipped";
   try {
     const o = "qm:v1:notified:" + t;
     if (window.localStorage && window.localStorage.getItem(o) === "1")
-      return Xa[t] = !0, "skipped";
+      return Ya[t] = !0, "skipped";
     window.localStorage.setItem(o, "1");
   } catch {
   }
-  Xa[t] = !0;
+  Ya[t] = !0;
   const a = n > 0 ? "「" + e + "」有 " + n + " 道题等你作答" : "「" + e + "」等你作答", r = window.Notification;
   if (!r) return "inpage";
   try {
@@ -2450,24 +2450,24 @@ function le(t) {
   const e = an(t);
   return e && e.session_id ? e.session_id : ln();
 }
-const Ya = 180, pl = 20, Zs = 6e3, ml = 60, ul = 8;
-function fl() {
+const Ra = 180, ml = 20, Qs = 6e3, ul = 60, fl = 8;
+function gl() {
   try {
     return typeof document < "u" && document && typeof document.querySelectorAll == "function" ? document : null;
   } catch {
     return null;
   }
 }
-const gl = /[\s\-\u2013\u2014\u2015_\u00b7\u2022\u2026\u22ef\u2588-\u2593\u258b-\u258d\u25a0-\u25a3|\u23b8]+/g;
-function hs(t) {
+const hl = /[\s\-\u2013\u2014\u2015_\u00b7\u2022\u2026\u22ef\u2588-\u2593\u258b-\u258d\u25a0-\u25a3|\u23b8]+/g;
+function bs(t) {
   try {
-    return String(t || "").replace(gl, "").length;
+    return String(t || "").replace(hl, "").length;
   } catch {
     return 0;
   }
 }
-function bs(t) {
-  const e = fl();
+function ys(t) {
+  const e = gl();
   if (!e) return -1;
   let n = null;
   try {
@@ -2478,23 +2478,23 @@ function bs(t) {
   if (!n) return -1;
   let a = -1;
   try {
-    a = hs((e.body || e.documentElement || {}).textContent);
+    a = bs((e.body || e.documentElement || {}).textContent);
   } catch {
     return -1;
   }
-  return a - hs(n.textContent);
-}
-function hl(t) {
-  return t === "stalled" ? "⏳ 已提交，模型处理中 · 已越过阻塞阈值，多为模型限流/报错；若发新消息报「A task is already running」，点右上角 🔒 释放阻塞" : "⏳ 已提交，模型处理中";
+  return a - bs(n.textContent);
 }
 function bl(t) {
+  return t === "stalled" ? "⏳ 已提交，模型处理中 · 已越过阻塞阈值，多为模型限流/报错；若发新消息报「A task is already running」，点右上角 🔒 释放阻塞" : "⏳ 已提交，模型处理中";
+}
+function yl(t) {
   return !t.submittedAt || t.deadReason || t.skippedAll || !t.observed || t.releasedNote || t.retired ? null : { phase: t.pastSoft ? "stalled" : "waiting" };
 }
-function ys(t) {
+function xs(t) {
   try {
     const e = typeof window < "u" ? window : null;
     if (e && typeof e.requestIdleCallback == "function") {
-      e.requestIdleCallback(t, { timeout: Zs });
+      e.requestIdleCallback(t, { timeout: Qs });
       return;
     }
   } catch {
@@ -2504,7 +2504,7 @@ function ys(t) {
   } catch {
   }
 }
-const yl = "qm:v1:analysis:global", xl = "qm:v1:analysis:", kl = {
+const xl = "qm:v1:analysis:global", kl = "qm:v1:analysis:", vl = {
   mode: "manual",
   modelId: "",
   withContext: !1,
@@ -2513,8 +2513,8 @@ const yl = "qm:v1:analysis:global", xl = "qm:v1:analysis:", kl = {
 function Gt(t) {
   return t === "ai" || t === "recommend" ? t : "manual";
 }
-function vl(t) {
-  if (!t || typeof t != "object") return { ...kl };
+function wl(t) {
+  if (!t || typeof t != "object") return { ...vl };
   const e = t.modelId !== void 0 ? t.modelId : t.model_id, n = t.withContext !== void 0 ? t.withContext : t.with_context;
   return {
     // Three-way mode.  Anything unrecognised (including legacy payloads that
@@ -2526,28 +2526,28 @@ function vl(t) {
     parallel: !!t.parallel
   };
 }
-function wl() {
+function ql() {
   try {
     const t = [];
     for (let e = 0; e < localStorage.length; e++) {
       const n = localStorage.key(e);
-      n && n.indexOf(xl) === 0 && n !== yl && t.push(n);
+      n && n.indexOf(kl) === 0 && n !== xl && t.push(n);
     }
     t.forEach((e) => localStorage.removeItem(e));
   } catch {
   }
 }
-async function ql() {
+async function El() {
   try {
     const t = await fetch(M("/question-modal/prefs"), { headers: L() });
     if (!t.ok) return null;
     const e = await t.json();
-    return !e || !e.ok || !e.prefs ? null : vl(e.prefs);
+    return !e || !e.ok || !e.prefs ? null : wl(e.prefs);
   } catch {
     return null;
   }
 }
-async function Er() {
+async function Sr() {
   try {
     const t = await fetch(M("/question-modal/templates"), { headers: L() });
     if (!t.ok) return { items: [], defaultId: "" };
@@ -2567,7 +2567,7 @@ async function Pn(t, e, n) {
         tool_call_id: t,
         action: e,
         payload: n,
-        origin: Xn()
+        origin: Yn()
       })
     }), r = await a.json().catch(() => ({}));
     return a.ok ? {
@@ -2579,7 +2579,7 @@ async function Pn(t, e, n) {
     return null;
   }
 }
-async function El(t) {
+async function Sl(t) {
   if (!t) return null;
   try {
     const e = await fetch(
@@ -2597,7 +2597,7 @@ async function El(t) {
     return null;
   }
 }
-function Sl(t, e) {
+function _l(t, e) {
   if (!t) return () => {
   };
   let n = !1, a = null, r = 0, o = null, s = 0, d = !1, i = 0, f = 0, g = null;
@@ -2613,7 +2613,7 @@ function Sl(t, e) {
           } catch {
           }
         }, fetch(m, N).then(async (B) => {
-          const x = Rl(B);
+          const x = ec(B);
           if (!B.ok || !B.body || x) {
             if (B.status === 404 || B.status === 501 || B.status === 405) {
               d = !0, v(!1);
@@ -2663,12 +2663,12 @@ function Sl(t, e) {
   }, k = () => {
     if (n || d)
       return;
-    if (v(!1), i += 1, f || (f = Date.now()), i >= ro) {
-      if (Date.now() - (f || Date.now()) >= oo) {
+    if (v(!1), i += 1, f || (f = Date.now()), i >= so) {
+      if (Date.now() - (f || Date.now()) >= io) {
         d = !0, v(!1);
         return;
       }
-      o = setTimeout(b, so);
+      o = setTimeout(b, oo);
       return;
     }
     r = Math.min(r + 1, 6);
@@ -2689,7 +2689,7 @@ function Sl(t, e) {
     g = null, e.onStatus(!1);
   };
 }
-async function Ra(t, e, n) {
+async function er(t, e, n) {
   try {
     return (await fetch(M("/question-modal/session-prefs"), {
       method: "POST",
@@ -2713,7 +2713,7 @@ async function Ra(t, e, n) {
     return !1;
   }
 }
-let Qs = null;
+let Vs = null;
 async function rn(t, e, n, a) {
   const r = t || "", o = "&session_id=" + encodeURIComponent(n || "") + "&agent_id=" + encodeURIComponent(a || "");
   try {
@@ -2744,15 +2744,15 @@ async function rn(t, e, n, a) {
       schedule: i.schedule && typeof i.schedule == "object" ? i.schedule : null,
       libraries: i.libraries && typeof i.libraries == "object" ? i.libraries : void 0
     };
-    return Qs = { chatId: r, at: Date.now(), data: f }, f;
+    return Vs = { chatId: r, at: Date.now(), data: f }, f;
   } catch {
     return null;
   }
 }
-function Vs() {
-  Qs = null;
+function Xs() {
+  Vs = null;
 }
-async function ta() {
+async function na() {
   const t = await fetch(
     M("/question-modal/stale-surveys"),
     { headers: L() }
@@ -2760,14 +2760,14 @@ async function ta() {
   if (!t.ok) throw new Error("HTTP " + t.status);
   return await t.json();
 }
-function na(t) {
+function aa(t) {
   const e = l.stale;
   e.exceeded = t && t.exceeded || [], e.within = t && t.within || [], e.blocking = t && t.blocking || [], e.residual = t && t.residual || [], e.rows = t && t.items || e.blocking.concat(e.residual), e.threshold = t && typeof t.threshold_sec == "number" ? t.threshold_sec : null, e.scanned = !0;
 }
-function gr(t) {
+function hr(t) {
   return t == null ? "加载中…" : t <= 0 ? "已关闭自动释放" : t % 3600 === 0 ? `${t / 3600} 小时` : `${Math.round(t / 60)} 分钟`;
 }
-async function Sr(t) {
+async function _r(t) {
   const e = await fetch(M("/question-modal/stale-surveys/release"), {
     method: "POST",
     headers: L(),
@@ -2776,7 +2776,7 @@ async function Sr(t) {
   if (!e.ok) throw new Error(n && n.detail || "HTTP " + e.status);
   return n;
 }
-async function _l(t) {
+async function Nl(t) {
   const e = await fetch(M("/question-modal/stale-surveys/terminate"), {
     method: "POST",
     headers: L(),
@@ -2785,15 +2785,15 @@ async function _l(t) {
   if (!e.ok) throw new Error(n && n.detail || "HTTP " + e.status);
   return n;
 }
-async function Nl() {
+async function Cl() {
   l.stale.busy = !0, l.stale.msgKind = "info", l.stale.msg = "正在扫描…", w();
   const t = Date.now();
   try {
-    const e = await ta();
-    na(e), l.stale.page = 0, l.stale.resPage = 0;
+    const e = await na();
+    aa(e), l.stale.page = 0, l.stale.resPage = 0;
     const n = l.stale.rows.length, a = l.stale.blocking.length, r = l.stale.residual.length, o = l.stale.exceeded.length, s = l.stale.within.length, d = Date.now() - t;
     l.stale.msgKind = "ok";
-    const i = gr(l.stale.threshold);
+    const i = hr(l.stale.threshold);
     l.stale.msg = n > 0 ? `扫描完成：共 ${n} 条挂起（正在阻塞 ${a} 条、异常残留 ${r} 条；已超阈值 ${o} 条、观察期内 ${s} 条；阈值 ${i}，耗时 ${d}ms）` : `扫描完成：没有挂起的问卷（阈值 ${i}，耗时 ${d}ms）`;
   } catch (e) {
     l.stale.rows = [], l.stale.exceeded = [], l.stale.within = [], l.stale.blocking = [], l.stale.residual = [], l.stale.scanned = !1, l.stale.msgKind = "error", l.stale.msg = "扫描失败：" + (e && e.message ? e.message : String(e)) + "（这不代表没有挂起项，请重试）";
@@ -2801,33 +2801,33 @@ async function Nl() {
     l.stale.busy = !1, w();
   }
 }
-async function er(t, e = "释放") {
+async function tr(t, e = "释放") {
   l.stale.busy = !0, l.stale.msg = "", w();
   try {
-    const n = await Sr({ tool_call_ids: t }), a = Number(n && n.released) || 0, r = Number(n && n.already) || 0, o = Number(n && n.failed) || 0;
+    const n = await _r({ tool_call_ids: t }), a = Number(n && n.released) || 0, r = Number(n && n.already) || 0, o = Number(n && n.failed) || 0;
     l.stale.msgKind = o > 0 ? "warn" : "ok", l.stale.msg = o > 0 ? `${e} ${a} 条，${o} 条未成功（见日志）` + (r ? `；${r} 条此前已处理` : "") : a > 0 ? `已${e} ${a} 条问卷` + (r ? `；${r} 条此前已处理` : "") : `无需${e}：${r || t.length} 条此前已处理`;
-    const s = await ta();
-    na(s);
+    const s = await na();
+    aa(s);
   } catch (n) {
     l.stale.msgKind = "error", l.stale.msg = e + "失败：" + (n && n.message ? n.message : String(n));
   } finally {
     l.stale.busy = !1, w();
   }
 }
-async function Cl() {
+async function Tl() {
   l.stale.busy = !0, l.stale.msg = "", w();
   try {
-    const t = await Sr({ all: !0 }), e = Number(t && t.released) || 0, n = Number(t && t.failed) || 0, a = Number(t && t.already) || 0, r = Number(t && t.requested) || 0;
+    const t = await _r({ all: !0 }), e = Number(t && t.released) || 0, n = Number(t && t.failed) || 0, a = Number(t && t.already) || 0, r = Number(t && t.requested) || 0;
     l.stale.msgKind = n > 0 ? "warn" : "ok", l.stale.msg = r === 0 ? "当前没有可释放项" : n > 0 ? `释放 ${e}/${r} 条，${n} 条未成功（见日志）` : `已释放 ${e} 条问卷` + (a ? `；${a} 条此前已释放` : "");
-    const o = await ta();
-    na(o);
+    const o = await na();
+    aa(o);
   } catch (t) {
     l.stale.msgKind = "error", l.stale.msg = "批量释放失败：" + (t && t.message ? t.message : String(t));
   } finally {
     l.stale.busy = !1, w();
   }
 }
-async function Tl() {
+async function zl() {
   const t = (l.stale.residual || []).map((e) => String(e && e.tool_call_id)).filter(Boolean);
   if (!t.length) {
     l.stale.msgKind = "info", l.stale.msg = "当前没有可清理的残留问卷", w();
@@ -2835,20 +2835,20 @@ async function Tl() {
   }
   l.stale.busy = !0, l.stale.msg = "", w();
   try {
-    const e = await Sr({ tool_call_ids: t }), n = Number(e && e.released) || 0, a = Number(e && e.already) || 0, r = Number(e && e.failed) || 0;
+    const e = await _r({ tool_call_ids: t }), n = Number(e && e.released) || 0, a = Number(e && e.already) || 0, r = Number(e && e.failed) || 0;
     l.stale.msgKind = r > 0 ? "warn" : "ok", l.stale.msg = r > 0 ? `清理 ${n} 条，${r} 条未成功（见日志）` : `已清理 ${n} 条残留` + (a ? `；${a} 条此前已收尾` : "");
-    const o = await ta();
-    na(o), l.stale.resPage = 0;
+    const o = await na();
+    aa(o), l.stale.resPage = 0;
   } catch (e) {
     l.stale.msgKind = "error", l.stale.msg = "清理失败：" + (e && e.message ? e.message : String(e));
   } finally {
     l.stale.busy = !1, w();
   }
 }
-async function zl(t) {
+async function Il(t) {
   l.stale.busy = !0, l.stale.msg = "", w();
   try {
-    const e = await _l(t), n = e && e.results || [], a = n.filter((o) => o && o.stopped).length, r = n.filter((o) => o && !o.stopped).length;
+    const e = await Nl(t), n = e && e.results || [], a = n.filter((o) => o && o.stopped).length, r = n.filter((o) => o && !o.stopped).length;
     l.stale.msgKind = a > 0 ? "ok" : "warn", l.stale.msg = a > 0 ? `已终止 ${a} 个会话` + (r ? `；${r} 个会话已不存在` : "") : `${r} 个会话已不存在或已空闲，无需终止（问卷数据仍可用「释放」清理）`;
   } catch (e) {
     l.stale.msgKind = "error", l.stale.msg = "终止会话失败：" + (e && e.message ? e.message : String(e));
@@ -2856,7 +2856,7 @@ async function zl(t) {
     l.stale.busy = !1, w();
   }
 }
-async function Xs(t) {
+async function Ys(t) {
   try {
     const e = await fetch(M("/question-modal/templates"), {
       method: "POST",
@@ -2868,7 +2868,7 @@ async function Xs(t) {
     return { ok: !1, error: "保存请求失败：" + (e && e.message ? e.message : e) };
   }
 }
-async function Ys(t) {
+async function Rs(t) {
   try {
     const e = await fetch(M("/question-modal/templates/" + encodeURIComponent(t)), {
       method: "DELETE",
@@ -2879,7 +2879,7 @@ async function Ys(t) {
     return { ok: !1, error: "删除请求失败：" + (e && e.message ? e.message : e) };
   }
 }
-async function Rs() {
+async function eo() {
   try {
     const t = await fetch(M("/models"), { headers: L() });
     if (!t.ok) return [];
@@ -2892,7 +2892,7 @@ async function Rs() {
     return [];
   }
 }
-function Il(t) {
+function Al(t) {
   if (!t) return "";
   try {
     return String(W.parse(t, { async: !1, breaks: !0 }));
@@ -2918,7 +2918,7 @@ function Te(t) {
 function Tt(t) {
   return t ? t.skipped === !0 ? !0 : Array.isArray(t.value) ? t.value.length > 0 : !!(String(t.value ?? "").trim() || String(t.other ?? "").trim() || t.attachments && t.attachments.length) : !1;
 }
-function tr(t, e, n) {
+function nr(t, e, n) {
   const a = { ...t };
   return !e || typeof e != "object" || Object.keys(e).forEach((r) => {
     if (n && n.has(r) || !Object.prototype.hasOwnProperty.call(a, r)) return;
@@ -2926,19 +2926,19 @@ function tr(t, e, n) {
     !o || typeof o != "object" || !Tt(a[r]) && Tt(o) && (a[r] = { ...o });
   }), a;
 }
-function xs(t) {
+function ks(t) {
   if (!t || typeof t != "object") return [];
   const e = t.recommended !== void 0 ? t.recommended : t.ai_recommended;
   return e == null ? [] : (Array.isArray(e) ? e : [e]).map((a) => String(a ?? "").trim()).filter((a) => a.length > 0);
 }
-function ks(t, e) {
+function vs(t, e) {
   if (!t || typeof t != "object") return "";
   const n = Array.isArray(t.per_question) ? t.per_question : [];
   if (!n.length) return "";
   const a = n.find((r) => Number(r && r.index) === Number(e)) || (n.length === 1 ? n[0] : null);
   return a ? String(a.choice === void 0 || a.choice === null ? "" : a.choice).trim() : "";
 }
-function Al(t, e, n) {
+function Ol(t, e, n) {
   if (!n.length) return !1;
   const a = (i) => String(i || "").replace(/^\s*推荐\s*[·:：\-]\s*/, "").replace(/[*_`"'\u300c\u300d\u300e\u300f]/g, "").replace(/\s+/g, "").trim(), r = Te(e), o = Fe(e), s = a(r), d = a(o);
   return n.some((i) => {
@@ -2950,15 +2950,15 @@ function ce(t) {
   const e = t && t.type;
   return e === "single" || e === "multi" || e === "text" ? e : t && (t.options || []).length ? t.multiple === !0 ? "multi" : "single" : "text";
 }
-let eo = !0;
-function Jn(t, e) {
+let to = !0;
+function Zn(t, e) {
   const n = String(t && t.title || "").trim();
-  return n || (eo ? "第 " + (e + 1) + " 题" : "");
+  return n || (to ? "第 " + (e + 1) + " 题" : "");
 }
 function Fe(t) {
   return String(t && typeof t == "object" ? t.label ?? t.value ?? "" : t);
 }
-function Ol(t, e) {
+function $l(t, e) {
   const n = /* @__PURE__ */ new Set(), a = (o) => {
     o != null && o !== "" && n.add(String(o));
   }, r = t.options || [];
@@ -2975,7 +2975,7 @@ function Ol(t, e) {
   }
   return n;
 }
-function $l(t, e) {
+function Pl(t, e) {
   return (Array.isArray(t) ? t : [t]).some((a) => {
     const r = String(a);
     if (r.startsWith("=")) return e.has(r.slice(1));
@@ -2985,7 +2985,7 @@ function $l(t, e) {
     return !1;
   });
 }
-function to(t, e) {
+function no(t, e) {
   const n = /^q(\d+)$/i.exec(t.trim());
   if (n) {
     const r = parseInt(n[1], 10);
@@ -2993,27 +2993,27 @@ function to(t, e) {
   }
   return e.findIndex((r) => (r.title || "").trim() === t.trim());
 }
-function no(t, e, n) {
+function ao(t, e, n) {
   const a = e[t], r = a && a.showIf;
   if (!r || typeof r != "object" || !Object.keys(r).length) return !0;
   for (const o of Object.keys(r)) {
-    const s = to(o, e);
+    const s = no(o, e);
     if (s < 0) continue;
     const d = e[s];
     if (!d) continue;
-    if (d.showIf && !no(s, e, n)) return !1;
+    if (d.showIf && !ao(s, e, n)) return !1;
     const i = n[`q${s}`];
-    if (!i || !$l(r[o], Ol(d, i))) return !1;
+    if (!i || !Pl(r[o], $l(d, i))) return !1;
   }
   return !0;
 }
 function Je(t, e) {
   const n = [];
   return t.forEach((a, r) => {
-    no(r, t, e) && n.push(r);
+    ao(r, t, e) && n.push(r);
   }), n;
 }
-function Pl(t) {
+function Bl(t) {
   try {
     const e = t && t.content || [], n = e[0] && e[0].data && e[0].data.arguments;
     return n ? typeof n == "string" ? JSON.parse(n) : n : {};
@@ -3024,7 +3024,7 @@ function Pl(t) {
 function Bn(t) {
   return Array.isArray(t.questions);
 }
-function Bl(t) {
+function Ml(t) {
   try {
     const e = t && t.content || [], n = e[0] && e[0].data;
     return n && n.call_id || "";
@@ -3032,7 +3032,7 @@ function Bl(t) {
     return "";
   }
 }
-function Ml(t) {
+function Ll(t) {
   try {
     const e = t && t.content || [], n = e[0] && e[0].data, a = n && n.output;
     return a ? typeof a == "string" ? a : Array.isArray(a) ? a.map((r) => r && (r.text || r.content) || "").join(`
@@ -3041,10 +3041,10 @@ function Ml(t) {
     return "";
   }
 }
-function Ll(t) {
+function jl(t) {
   return t ? /\[scroll folded\]/.test(t) : !1;
 }
-function jl(t) {
+function Dl(t) {
   if (!t) return "";
   const e = String(t).split(`
 `).map((a) => a.trim()).filter(Boolean);
@@ -3062,13 +3062,13 @@ function Jt(t, e) {
     const r = String(e.skipped_by || ""), o = String(e.skip_reason || "").trim();
     return (o ? `${r === "watchdog" ? "系统自动释放" : r === "timeout" ? "系统自动跳过" : "已跳过本次问卷"}：${o}` : "已跳过本次问卷。") + `
 
-` + Wn(t);
+` + Kn(t);
   }
   const n = e && e.answers || {}, a = ["【用户提交的问卷答案】"];
   return Object.keys(n).forEach((r) => {
     const o = n[r];
     if (!o || typeof o != "object") return;
-    const s = to(r, t), d = s >= 0 ? t[s] : null, i = d ? ce(d) === "single" ? "单选" : ce(d) === "multi" ? "多选" : "问答" : "问答", f = d ? Jn(d, s) : r;
+    const s = no(r, t), d = s >= 0 ? t[s] : null, i = d ? ce(d) === "single" ? "单选" : ce(d) === "multi" ? "多选" : "问答" : "问答", f = d ? Zn(d, s) : r;
     let g = o.value;
     if (Array.isArray(g) && (g = g.join("、")), o.other && (g = (g ? g + "、" : "") + o.other), o.skipped) {
       const v = String(o.skipped_by || ""), b = v === "requires_human" ? "（AI 跳过：需人工观察，未交给用户作答）" : v === "no_recommend" ? "（AI 跳过：无可用推荐）" : "（用户跳过本题）";
@@ -3078,7 +3078,7 @@ function Jt(t, e) {
   }), e.other && a.push("", `其他意见：${e.other}`), a.join(`
 `);
 }
-async function Dl(t, e) {
+async function Fl(t, e) {
   try {
     const n = new URLSearchParams();
     t && n.set("tool_call_id", t), e && n.set("session_id", e);
@@ -3088,7 +3088,7 @@ async function Dl(t, e) {
     );
     if (!a.ok) return { kind: "error" };
     const r = await a.json();
-    return r && qr(r.session_id, r.agent_id), r && r.found ? { kind: "found", data: r } : r && r.orphan ? { kind: "orphan" } : { kind: "absent" };
+    return r && Er(r.session_id, r.agent_id), r && r.found ? { kind: "found", data: r } : r && r.orphan ? { kind: "orphan" } : { kind: "absent" };
   } catch {
     return { kind: "error" };
   }
@@ -3107,7 +3107,7 @@ async function Zt(t) {
     return null;
   }
 }
-async function Fl(t) {
+async function Wl(t) {
   try {
     const e = new FormData();
     e.append("file", t);
@@ -3136,19 +3136,19 @@ async function Fl(t) {
     return { ok: !1, error: `${t.name}: ${e && e.message || e}` };
   }
 }
-const Zn = "qm:v1:stash_att:", vs = 25 * 1024 * 1024, Dn = /* @__PURE__ */ new Map(), Fn = /* @__PURE__ */ new Map();
-let Qn = null, Vn = 0, nr = null;
-function ws() {
-  const t = Vn > 0;
-  Fn.forEach((e) => {
+const Qn = "qm:v1:stash_att:", ws = 25 * 1024 * 1024, Fn = /* @__PURE__ */ new Map(), Wn = /* @__PURE__ */ new Map();
+let Vn = null, Xn = 0, ar = null;
+function qs() {
+  const t = Xn > 0;
+  Wn.forEach((e) => {
     try {
       e(t);
     } catch {
     }
   });
 }
-function Wl() {
-  if (nr) return nr;
+function Kl() {
+  if (ar) return ar;
   if (typeof document > "u" || !document.createElement) return null;
   let t = null;
   try {
@@ -3172,47 +3172,47 @@ function Wl() {
       e && e.target && (e.target.value = "");
     } catch {
     }
-    const a = Qn;
-    Qn = null, !(!a || !n.length) && await ao(n, a.callId, a.target, a.key);
+    const a = Vn;
+    Vn = null, !(!a || !n.length) && await ro(n, a.callId, a.target, a.key);
   };
   try {
     const e = document.body || document.documentElement;
     e && typeof e.appendChild == "function" && e.appendChild(t);
   } catch {
   }
-  return nr = t, t;
+  return ar = t, t;
 }
-function Kl(t, e, n) {
+function Hl(t, e, n) {
   if (!t) {
     D("error", "附件不可用：本次问卷缺少工具调用标识，请刷新页面后重试。");
     return;
   }
-  Qn = { callId: t, target: e, key: n };
-  const a = Wl();
+  Vn = { callId: t, target: e, key: n };
+  const a = Kl();
   if (a && typeof a.click == "function")
     try {
       a.click();
       return;
     } catch {
     }
-  a || (Qn = null);
+  a || (Vn = null);
 }
-async function ao(t, e, n, a) {
-  Vn += 1, ws();
+async function ro(t, e, n, a) {
+  Xn += 1, qs();
   const r = [], o = [];
   try {
     for (const d of t) {
-      if (d.size && d.size > vs) {
-        o.push(`${d.name}: 文件过大（上限 ${Math.round(vs / 1024 / 1024)} MB）`);
+      if (d.size && d.size > ws) {
+        o.push(`${d.name}: 文件过大（上限 ${Math.round(ws / 1024 / 1024)} MB）`);
         continue;
       }
-      const i = await Fl(d);
+      const i = await Wl(d);
       i.ok ? r.push(i.att) : o.push(i.error);
     }
   } finally {
-    Vn -= 1, ws();
+    Xn -= 1, qs();
   }
-  const s = Dn.get(e);
+  const s = Fn.get(e);
   if (r.length || o.length) {
     const d = n === "final" ? "final" : "q";
     if (!e) {
@@ -3227,32 +3227,32 @@ async function ao(t, e, n, a) {
         s(r, d, a, o);
       } catch {
       }
-    else r.length && Hl(e, r, d, a);
+    else r.length && Ul(e, r, d, a);
   }
 }
-function Hl(t, e, n, a) {
+function Ul(t, e, n, a) {
   if (!(!t || !e.length))
     try {
-      const r = localStorage.getItem(Zn + t), o = r ? JSON.parse(r) : [], s = (Array.isArray(o) ? o : []).concat(
+      const r = localStorage.getItem(Qn + t), o = r ? JSON.parse(r) : [], s = (Array.isArray(o) ? o : []).concat(
         e.map((d) => ({ att: d, target: n, key: a }))
       );
-      localStorage.setItem(Zn + t, JSON.stringify(s));
+      localStorage.setItem(Qn + t, JSON.stringify(s));
     } catch {
     }
 }
-function Ul(t) {
+function Gl(t) {
   if (!t) return [];
   try {
-    const e = localStorage.getItem(Zn + t);
+    const e = localStorage.getItem(Qn + t);
     if (!e) return [];
-    localStorage.removeItem(Zn + t);
+    localStorage.removeItem(Qn + t);
     const n = JSON.parse(e);
     return Array.isArray(n) ? n : [];
   } catch {
     return [];
   }
 }
-function Gl(t) {
+function Jl(t) {
   const e = t && t.clipboardData;
   if (!e) return [];
   let n = [];
@@ -3269,10 +3269,10 @@ function Gl(t) {
     }
   return n;
 }
-function Jl(t) {
+function Zl(t) {
   return !t && t !== 0 ? "" : t < 1024 ? t + " B" : t < 1024 * 1024 ? (t / 1024).toFixed(1) + " KB" : (t / 1024 / 1024).toFixed(1) + " MB";
 }
-async function ar(t, e) {
+async function rr(t, e) {
   const n = e || le(t), a = an(t), r = a && a.request_id ? a.request_id : "";
   if (r)
     try {
@@ -3310,7 +3310,7 @@ async function ar(t, e) {
     }
   return { ok: !1, released: !1, reason: "no-handle" };
 }
-async function qs(t) {
+async function Es(t) {
   if (!t) return { ok: !1, released: !1, reason: "no-handle" };
   try {
     const e = await fetch(
@@ -3328,7 +3328,7 @@ async function qs(t) {
     return { ok: !1, released: !1, reason: "network" };
   }
 }
-async function Zl(t) {
+async function Ql(t) {
   try {
     const e = t ? "?session_id=" + encodeURIComponent(t) : "", n = await fetch(
       M("/question-modal/pending") + e,
@@ -3345,13 +3345,13 @@ async function Zl(t) {
     );
     if (!s.ok) return null;
     const d = await s.json();
-    return d && qr(d.session_id, d.agent_id), d && d.found ? d : null;
+    return d && Er(d.session_id, d.agent_id), d && d.found ? d : null;
   } catch {
     return null;
   }
 }
-const aa = "qm:v1:reqid:", Ql = 3e4, Vl = 45e3, ro = 6, so = 6e4, oo = 15 * 6e4, Xl = 700, Yl = 8;
-function Rl(t) {
+const ra = "qm:v1:reqid:", Vl = 3e4, Xl = 45e3, so = 6, oo = 6e4, io = 15 * 6e4, Yl = 700, Rl = 8;
+function ec(t) {
   try {
     if (String((t.headers && t.headers.get ? t.headers.get("content-type") : "") || "").toLowerCase().indexOf("text/html") >= 0) return !0;
     const n = Number(t.status || 0);
@@ -3363,16 +3363,16 @@ function Rl(t) {
 function be(t) {
   if (t)
     try {
-      localStorage.removeItem(aa + t);
+      localStorage.removeItem(ra + t);
     } catch {
     }
 }
-function ec() {
+function tc() {
   try {
     const t = [];
     for (let r = 0; r < localStorage.length; r++) {
       const o = localStorage.key(r);
-      o && o.indexOf(aa) === 0 && t.push(o);
+      o && o.indexOf(ra) === 0 && t.push(o);
     }
     const e = 7 * 24 * 3600 * 1e3, n = [];
     t.forEach((r) => {
@@ -3390,23 +3390,23 @@ function ec() {
   } catch {
   }
 }
-function tc(t, e, n, a) {
+function nc(t, e, n, a) {
   if (!(!t || !e))
     try {
-      localStorage.setItem(aa + t, JSON.stringify({
+      localStorage.setItem(ra + t, JSON.stringify({
         request_id: e,
         session_id: n || "",
         agent_id: a || "",
         tool_call_id: t,
         ts: Date.now()
-      })), ec();
+      })), tc();
     } catch {
     }
 }
 function an(t) {
   if (!t) return null;
   try {
-    const e = localStorage.getItem(aa + t);
+    const e = localStorage.getItem(ra + t);
     if (!e) return null;
     const n = JSON.parse(e);
     return !n || !n.request_id || n.tool_call_id !== t ? (be(t), null) : n;
@@ -3414,11 +3414,11 @@ function an(t) {
     return null;
   }
 }
-const _r = "qm:v1:state:";
+const Nr = "qm:v1:state:";
 function en(t) {
   if (!t) return null;
   try {
-    const e = localStorage.getItem(_r + t);
+    const e = localStorage.getItem(Nr + t);
     if (!e) return null;
     const n = JSON.parse(e);
     return !n || typeof n != "object" ? null : n;
@@ -3426,7 +3426,7 @@ function en(t) {
     return null;
   }
 }
-function Xn() {
+function Yn() {
   try {
     let t = sessionStorage.getItem("qm:v1:tab");
     return t || (t = Math.random().toString(36).slice(2, 10) + Date.now().toString(36), sessionStorage.setItem("qm:v1:tab", t)), t;
@@ -3434,21 +3434,21 @@ function Xn() {
     return "tab-anon";
   }
 }
-const io = Xn(), Es = "qm:v1:sessionprefs-ping";
+const lo = Yn(), Ss = "qm:v1:sessionprefs-ping";
 function pt(t, e) {
   if (t)
     try {
-      const a = { ...en(t) || {}, ...e, ts: Date.now(), origin: io };
-      localStorage.setItem(_r + t, JSON.stringify(a)), nc();
+      const a = { ...en(t) || {}, ...e, ts: Date.now(), origin: lo };
+      localStorage.setItem(Nr + t, JSON.stringify(a)), ac();
     } catch {
     }
 }
-function nc() {
+function ac() {
   try {
     const t = [];
     for (let r = 0; r < localStorage.length; r++) {
       const o = localStorage.key(r);
-      o && o.indexOf(_r) === 0 && t.push(o);
+      o && o.indexOf(Nr) === 0 && t.push(o);
     }
     const e = 7 * 24 * 3600 * 1e3, n = [];
     t.forEach((r) => {
@@ -3466,7 +3466,7 @@ function nc() {
   } catch {
   }
 }
-async function ac(t) {
+async function rc(t) {
   try {
     const e = await fetch(
       M("/question-modal/resolve") + "?request_id=" + encodeURIComponent(t),
@@ -3474,12 +3474,12 @@ async function ac(t) {
     );
     if (!e.ok) return { kind: "error" };
     const n = await e.json();
-    return n && qr(n.session_id, n.agent_id), n && n.found ? { kind: "found", data: n } : n && n.orphan ? { kind: "orphan" } : { kind: "absent" };
+    return n && Er(n.session_id, n.agent_id), n && n.found ? { kind: "found", data: n } : n && n.orphan ? { kind: "orphan" } : { kind: "absent" };
   } catch {
     return { kind: "error" };
   }
 }
-function rc(t, e, n, a) {
+function sc(t, e, n, a) {
   const r = ["【用户提交的问卷答案】"], o = new Set(Je(t, e));
   return t.forEach((s, d) => {
     if (!o.has(d)) return;
@@ -3501,7 +3501,7 @@ function rc(t, e, n, a) {
   }), n && r.push(`- 其他意见：${n}`), a && a.length && r.push(`- 其他意见附件：${a.map((s) => s.file_name).join("、")}`), r.join(`
 `);
 }
-function sc(t) {
+function oc(t) {
   const e = {};
   return Object.keys(t || {}).forEach((n) => {
     const a = t[n];
@@ -3517,14 +3517,14 @@ function sc(t) {
     e[n] = { ...a, other: "", attachments: [] };
   }), e;
 }
-const oc = ["必须", "务必", "不得为空", "不能为空"], ic = ["可为空", "可留空", "选填", "可选", "非必填"];
-function lo(t) {
+const ic = ["必须", "务必", "不得为空", "不能为空"], lc = ["可为空", "可留空", "选填", "可选", "非必填"];
+function co(t) {
   if (!t || typeof t != "object" || t.optional === !1) return !1;
   if (t.optional === !0) return !0;
   const e = String(t.title || "");
-  return !e || oc.some((n) => e.indexOf(n) !== -1) ? !1 : ic.some((n) => e.indexOf(n) !== -1);
+  return !e || ic.some((n) => e.indexOf(n) !== -1) ? !1 : lc.some((n) => e.indexOf(n) !== -1);
 }
-function lc(t, e) {
+function cc(t, e) {
   const n = { ...e || {} };
   let a = [];
   try {
@@ -3534,7 +3534,7 @@ function lc(t, e) {
   }
   return a.forEach((r) => {
     const o = t[r];
-    if (!lo(o)) return;
+    if (!co(o)) return;
     const s = `q${r}`, d = n[s];
     if (d && (d.skipped === !0 || Tt(d))) return;
     const i = ce(o);
@@ -3547,14 +3547,14 @@ function lc(t, e) {
     };
   }), n;
 }
-function Wn(t) {
+function Kn(t) {
   return t.map((e, n) => {
     const a = ce(e) === "single" ? "单选" : ce(e) === "multi" ? "多选" : "问答", r = (e.options || []).map(Fe).join("、");
-    return `${n + 1}. [${a}] ${Jn(e, n)}${r ? "（" + r + "）" : ""}`;
+    return `${n + 1}. [${a}] ${Zn(e, n)}${r ? "（" + r + "）" : ""}`;
   }).join(`
 `);
 }
-function rr(t) {
+function sr(t) {
   const { R: e, files: n, disabled: a, uploading: r, error: o, onPick: s, onRemove: d } = t, i = {
     display: "inline-flex",
     alignItems: "center",
@@ -3592,7 +3592,7 @@ function rr(t) {
       e.createElement("span", {
         style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
         title: g.file_name
-      }, g.file_name + (g.size ? "（" + Jl(g.size) + "）" : "")),
+      }, g.file_name + (g.size ? "（" + Zl(g.size) + "）" : "")),
       e.createElement("span", {
         style: { cursor: "pointer", opacity: 0.7, padding: "0 2px" },
         title: "移除附件",
@@ -3614,7 +3614,7 @@ function rr(t) {
     }, "附件失败：" + o) : null
   );
 }
-function cc(t) {
+function dc(t) {
   const {
     R: e,
     providers: n,
@@ -3824,7 +3824,7 @@ function cc(t) {
     }, "▾")
   );
 }
-function dc(t) {
+function pc(t) {
   const { R: e, mode: n, onChange: a, disabled: r, open: o, onOpenChange: s, popRef: d, panelRef: i } = t, f = {
     ai: "自动分析",
     recommend: "只用推荐",
@@ -4006,7 +4006,7 @@ function dc(t) {
   ) : null;
   return [y, m];
 }
-function pc(t) {
+function mc(t) {
   const { R: e, templates: n, value: a, onSelect: r, onManage: o } = t;
   return e.createElement(
     "div",
@@ -4077,7 +4077,7 @@ function pc(t) {
     }, "＋ 管理模板…")
   );
 }
-function mc(t) {
+function uc(t) {
   const { R: e, open: n, templates: a, value: r, edit: o, onEditChange: s, onClose: d, onSelect: i, onSave: f, onDelete: g } = t;
   if (!n) return null;
   const v = Re(), { Input: b, Modal: k } = v, y = {
@@ -4242,7 +4242,7 @@ function mc(t) {
     wrapClassName: "qm-tpl-modal"
   }, B) : B;
 }
-function uc(t) {
+function fc(t) {
   const {
     R: e,
     busy: n,
@@ -4448,7 +4448,7 @@ function uc(t) {
           className: "qm-md",
           "data-qm-md": "true",
           style: { marginTop: 4 },
-          dangerouslySetInnerHTML: { __html: Il(z.reasoning || "") }
+          dangerouslySetInnerHTML: { __html: Al(z.reasoning || "") }
         })
       ))
     ) : n || r ? null : e.createElement(
@@ -4541,8 +4541,8 @@ function uc(t) {
   );
   return [B, b ? E : null];
 }
-function fc(t) {
-  const e = ze().React, n = Re(), { Input: a, Button: r } = n, o = a.TextArea, s = t.data || {}, d = Pl(s), i = Bl(s), f = Ml(s), g = Ll(f), v = g ? "" : f, b = d.questions || [], k = d.title || "问卷", y = en(i), [m, N] = e.useState(
+function gc(t) {
+  const e = ze().React, n = Re(), { Input: a, Button: r } = n, o = a.TextArea, s = t.data || {}, d = Bl(s), i = Ml(s), f = Ll(s), g = jl(f), v = g ? "" : f, b = d.questions || [], k = d.title || "问卷", y = en(i), [m, N] = e.useState(
     () => !!(y && y.answered) || !!v || g
   ), [T, B] = e.useState(""), [x, S] = e.useState(() => {
     const c = an(i);
@@ -4575,107 +4575,107 @@ function fc(t) {
     // 只认旧正则会让新 payload 的卡完全不进折叠摘要（harness [AR1] 抓到）。
     () => !!(y && y.skippedAll) || /跳过了本次问卷|系统自动释放|系统自动跳过|问卷已跳过|用户手动释放阻塞/.test(v || "")
   ), [Ee, re] = e.useState(
-    () => (y && typeof y.skipReason == "string" ? y.skipReason : "") || jl(v || "")
+    () => (y && typeof y.skipReason == "string" ? y.skipReason : "") || Dl(v || "")
   ), [V, ve] = e.useState(
     () => y && Array.isArray(y.finalOtherAtt) ? y.finalOtherAtt : []
   ), [Oe, nt] = e.useState(
     () => !!(y && y.expanded)
-  ), [zt, ht] = e.useState(!1), sa = e.useRef(0), [Se, bo] = e.useState(
+  ), [zt, ht] = e.useState(!1), oa = e.useRef(0), [Se, yo] = e.useState(
     () => y && typeof y.deadReason == "string" ? y.deadReason : ""
   ), [at, It] = e.useState(
     () => y && typeof y.gateBlocked == "string" ? y.gateBlocked : ""
-  ), [bt, oa] = e.useState(
+  ), [bt, ia] = e.useState(
     () => y && typeof y.submittedAt == "number" ? y.submittedAt : 0
-  ), [ia, la] = e.useState(
+  ), [la, ca] = e.useState(
     () => !!(y && y.pastSoft === !0)
   ), [At, cn] = e.useState(
     () => !!(y && y.waitRetired === !0)
   ), Ot = e.useRef(
-    !!(y && typeof y.submittedAt == "number" && y.submittedAt > 0 && Date.now() - y.submittedAt < Ya * 1e3)
-  ), rt = e.useRef(!1), dn = e.useRef(!!(y && y.pastSoft === !0)), [ca, yo] = e.useState(() => ({
+    !!(y && typeof y.submittedAt == "number" && y.submittedAt > 0 && Date.now() - y.submittedAt < Ra * 1e3)
+  ), rt = e.useRef(!1), dn = e.useRef(!!(y && y.pastSoft === !0)), [da, xo] = e.useState(() => ({
     show_recommend_badge: !0,
     slow_question_sec: 60
-  })), xo = e.useRef(ca), Cr = (c) => {
-    xo.current = c, yo(c);
+  })), ko = e.useRef(da), Tr = (c) => {
+    ko.current = c, xo(c);
   }, ge = (c, p) => {
-    const h = ca[c];
+    const h = da[c];
     return h ?? p;
   };
-  eo = !!ge("fallback_title", !0);
-  const Tr = Math.max(30, Number(ge("wait_hint_sec", Ya)) || Ya), ko = "manual", [ne, pn] = e.useState(ko), [vo, wo] = e.useState(""), [zr, da] = e.useState(""), [od, qo] = e.useState(!1), [pa, ma] = e.useState(!1), [ua, fa] = e.useState(!1), [Eo, So] = e.useState([]), [Ir, ga] = e.useState(!1), [mn, yt] = e.useState(null), [_o, st] = e.useState(""), [$t, ha] = e.useState(!1), ba = e.useRef(null), ya = e.useRef(null), Ar = e.useRef(0);
+  to = !!ge("fallback_title", !0);
+  const zr = Math.max(30, Number(ge("wait_hint_sec", Ra)) || Ra), vo = "manual", [ne, pn] = e.useState(vo), [wo, qo] = e.useState(""), [Ir, pa] = e.useState(""), [id, Eo] = e.useState(!1), [ma, ua] = e.useState(!1), [fa, ga] = e.useState(!1), [So, _o] = e.useState([]), [Ar, ha] = e.useState(!1), [mn, yt] = e.useState(null), [No, st] = e.useState(""), [$t, ba] = e.useState(!1), ya = e.useRef(null), xa = e.useRef(null), Or = e.useRef(0);
   e.useEffect(() => {
-    $t && (Ar.current = Date.now());
+    $t && (Or.current = Date.now());
   }, [$t]), e.useEffect(() => {
     if (!$t) return;
     const c = (h) => {
-      if (Date.now() - Ar.current < 350) return;
+      if (Date.now() - Or.current < 350) return;
       const u = h && h.target;
-      ba.current && u && ba.current.contains(u) || ya.current && u && ya.current.contains(u) || ha(!1);
+      ya.current && u && ya.current.contains(u) || xa.current && u && xa.current.contains(u) || ba(!1);
     }, p = (h) => {
-      h && h.key === "Escape" && ha(!1);
+      h && h.key === "Escape" && ba(!1);
     };
     return document.addEventListener("mousedown", c), document.addEventListener("keydown", p), () => {
       document.removeEventListener("mousedown", c), document.removeEventListener("keydown", p);
     };
   }, [$t]);
-  const [un, Pe] = e.useState(!1), [fn, xt] = e.useState(!1), kt = e.useRef(null), xa = e.useRef(null), ka = e.useRef(null);
+  const [un, Pe] = e.useState(!1), [fn, xt] = e.useState(!1), kt = e.useRef(null), ka = e.useRef(null), va = e.useRef(null);
   e.useEffect(() => {
     if (!un && !fn) return;
     const c = (p) => {
       const h = p && p.target;
-      kt.current && h && kt.current.contains(h) || xa.current && h && xa.current.contains(h) || (Pe(!1), xt(!1));
+      kt.current && h && kt.current.contains(h) || ka.current && h && ka.current.contains(h) || (Pe(!1), xt(!1));
     };
     return document.addEventListener("mousedown", c), () => document.removeEventListener("mousedown", c);
   }, [un, fn]);
-  const [va, vt] = e.useState(!1), wa = e.useRef(null), qa = e.useRef(null);
+  const [wa, vt] = e.useState(!1), qa = e.useRef(null), Ea = e.useRef(null);
   e.useEffect(() => {
-    if (!va) return;
+    if (!wa) return;
     const c = (p) => {
       const h = p && p.target;
-      wa.current && h && wa.current.contains(h) || qa.current && h && qa.current.contains(h) || vt(!1);
+      qa.current && h && qa.current.contains(h) || Ea.current && h && Ea.current.contains(h) || vt(!1);
     };
     return document.addEventListener("mousedown", c), () => document.removeEventListener("mousedown", c);
-  }, [va]);
-  const [No, Co] = e.useState(!1), [To, zo] = e.useState("paid"), Qe = e.useRef({}), We = e.useRef({}), Ve = e.useRef(0), Pt = e.useRef(null), [Io, wt] = e.useState(0), [Ea, Sa] = e.useState([]), [Xe, gn] = e.useState(""), Ke = e.useRef(Xe);
+  }, [wa]);
+  const [Co, To] = e.useState(!1), [zo, Io] = e.useState("paid"), Qe = e.useRef({}), We = e.useRef({}), Ve = e.useRef(0), Pt = e.useRef(null), [Ao, wt] = e.useState(0), [Sa, _a] = e.useState([]), [Xe, gn] = e.useState(""), Ke = e.useRef(Xe);
   Ke.current = Xe;
-  const [_a, Ye] = e.useState(!1), [Ao, Or] = e.useState(!1), [Oo, Na] = e.useState(null);
+  const [Na, Ye] = e.useState(!1), [Oo, $r] = e.useState(!1), [$o, Ca] = e.useState(null);
   e.useEffect(() => {
-    if (!_a) return;
+    if (!Na) return;
     const c = (p) => {
       const h = p && p.target;
-      kt.current && h && kt.current.contains(h) || ka.current && h && ka.current.contains(h) || Ye(!1);
+      kt.current && h && kt.current.contains(h) || va.current && h && va.current.contains(h) || Ye(!1);
     };
     return document.addEventListener("mousedown", c), () => document.removeEventListener("mousedown", c);
-  }, [_a]);
-  const [Ca, He] = e.useState(!1);
+  }, [Na]);
+  const [Ta, He] = e.useState(!1);
   e.useEffect(() => {
-    if (!Ca) return;
+    if (!Ta) return;
     const c = (p) => {
       const h = kt.current;
       h && p && p.target && h.contains(p.target) || He(!1);
     };
     return document.addEventListener("mousedown", c), () => document.removeEventListener("mousedown", c);
-  }, [Ca]);
-  const [Ta, Ue] = e.useState(!1), hn = e.useRef(null), $r = e.useRef(null);
+  }, [Ta]);
+  const [za, Ue] = e.useState(!1), hn = e.useRef(null), Pr = e.useRef(null);
   e.useEffect(() => {
-    if (!Ta) return;
+    if (!za) return;
     const c = (p) => {
-      const h = $r.current;
+      const h = Pr.current;
       if (h && p && p.target && h.contains(p.target)) return;
       const u = p && p.target;
       u && u.closest && u.closest("[data-qm-release-lock]") || Ue(!1);
     };
     return document.addEventListener("mousedown", c), () => document.removeEventListener("mousedown", c);
-  }, [Ta]);
-  const [Be, Pr] = e.useState(
+  }, [za]);
+  const [Be, Br] = e.useState(
     () => !!(y && y.autoPaused)
-  ), $o = e.useRef(Be);
-  $o.current = Be;
-  const qt = e.useRef(!1), za = e.useRef(0), bn = e.useRef({}), [Po, Bo] = e.useState(0), Bt = e.useRef(/* @__PURE__ */ new Set()), Mt = (c) => {
+  ), Po = e.useRef(Be);
+  Po.current = Be;
+  const qt = e.useRef(!1), Ia = e.useRef(0), bn = e.useRef({}), [Bo, Mo] = e.useState(0), Bt = e.useRef(/* @__PURE__ */ new Set()), Mt = (c) => {
     c && Bt.current.add(c);
-  }, yn = e.useRef({}), [Mo, xn] = e.useState(0), ot = e.useRef({}), [Lt, Lo] = e.useState(!1), jo = e.useRef(!1);
-  jo.current = Lt, e.useRef(!1);
-  const Do = async () => {
+  }, yn = e.useRef({}), [Lo, xn] = e.useState(0), ot = e.useRef({}), [Lt, jo] = e.useState(!1), Do = e.useRef(!1);
+  Do.current = Lt, e.useRef(!1);
+  const Fo = async () => {
     try {
       const c = await rn(
         "",
@@ -4685,31 +4685,31 @@ function fc(t) {
       );
       if (!c || !c.config) return;
       const p = c.config;
-      Cr(p), p.mode !== void 0 && pn(Gt(p.mode)), typeof p.model_id == "string" && p.model_id && da(p.model_id), typeof p.with_context == "boolean" && ma(p.with_context), typeof p.parallel == "boolean" && fa(p.parallel), wt((h) => h + 1);
+      Tr(p), p.mode !== void 0 && pn(Gt(p.mode)), typeof p.model_id == "string" && p.model_id && pa(p.model_id), typeof p.with_context == "boolean" && ua(p.with_context), typeof p.parallel == "boolean" && ga(p.parallel), wt((h) => h + 1);
     } catch {
     }
-  }, Br = e.useRef(!1), kn = (c) => {
+  }, Mr = e.useRef(!1), kn = (c) => {
     if (c.mode !== void 0) {
-      pn(c.mode), Ra(
+      pn(c.mode), er(
         { mode: c.mode },
         le(i),
         Ut()
       );
       try {
-        localStorage.setItem(Es, io + ":" + Date.now());
+        localStorage.setItem(Ss, lo + ":" + Date.now());
       } catch {
       }
     }
     const p = {};
-    c.modelId !== void 0 && (p.model_id = c.modelId), c.withContext !== void 0 && (p.with_context = c.withContext), c.parallel !== void 0 && (p.parallel = c.parallel), Object.keys(p).length && (c.modelId !== void 0 && da(c.modelId), c.withContext !== void 0 && ma(c.withContext), c.parallel !== void 0 && fa(c.parallel), Ra(p, le(i), Ut()));
-  }, Mr = (c) => {
-    !c || c === Xe || (gn(c), Ke.current = c, pt(i, { templateId: c }), Ra(
+    c.modelId !== void 0 && (p.model_id = c.modelId), c.withContext !== void 0 && (p.with_context = c.withContext), c.parallel !== void 0 && (p.parallel = c.parallel), Object.keys(p).length && (c.modelId !== void 0 && pa(c.modelId), c.withContext !== void 0 && ua(c.withContext), c.parallel !== void 0 && ga(c.parallel), er(p, le(i), Ut()));
+  }, Lr = (c) => {
+    !c || c === Xe || (gn(c), Ke.current = c, pt(i, { templateId: c }), er(
       { template_id: c },
       le(i),
       Ut()
     ), yt(null), Qe.current = {}, We.current = {}, wt((p) => p + 1));
-  }, Fo = async (c) => {
-    const p = await Xs({
+  }, Wo = async (c) => {
+    const p = await Ys({
       id: c.id || "",
       name: c.name || "",
       system: c.system || "",
@@ -4719,14 +4719,14 @@ function fc(t) {
       D("error", p.error || "保存失败");
       return;
     }
-    Sa(p.items || []), Na(null), D("success", "模板已保存");
-  }, Wo = async (c) => {
-    const p = await Ys(c);
+    _a(p.items || []), Ca(null), D("success", "模板已保存");
+  }, Ko = async (c) => {
+    const p = await Rs(c);
     if (!p.ok) {
       D("warning", p.error || "删除失败");
       return;
     }
-    Sa(p.items || []);
+    _a(p.items || []);
     const h = (p.items || []).map((u) => u.id);
     if (h.indexOf(Ke.current) === -1) {
       const u = h[0] || "";
@@ -4738,7 +4738,7 @@ function fc(t) {
     if (m) return;
     const c = (p) => {
       try {
-        String(p && p.key || "") === Es && Do();
+        String(p && p.key || "") === Ss && Fo();
       } catch {
       }
     };
@@ -4746,11 +4746,11 @@ function fc(t) {
   }, [m, i]), e.useEffect(() => {
     if (m) return;
     let c = !0;
-    return wl(), (async () => {
+    return ql(), (async () => {
       const [p, h, u, q] = await Promise.all([
-        Rs(),
-        ql(),
-        Er(),
+        eo(),
+        El(),
+        Sr(),
         // Chat identity: the card knows its own session; the server resolves
         // it to a chat UUID (the host never exposes one to the front end).
         rn(
@@ -4761,9 +4761,9 @@ function fc(t) {
         )
       ]);
       if (!c) return;
-      if (So(p), Sa(u.items), q && q.config) {
+      if (_o(p), _a(u.items), q && q.config) {
         const C = q.config;
-        Cr(C), C.mode !== void 0 && pn(Gt(C.mode)), typeof C.model_id == "string" && C.model_id && da(C.model_id), typeof C.with_context == "boolean" && ma(C.with_context), typeof C.parallel == "boolean" && fa(C.parallel), typeof C.template_id == "string" && C.template_id && (gn(C.template_id), Ke.current = C.template_id);
+        Tr(C), C.mode !== void 0 && pn(Gt(C.mode)), typeof C.model_id == "string" && C.model_id && pa(C.model_id), typeof C.with_context == "boolean" && ua(C.with_context), typeof C.parallel == "boolean" && ga(C.parallel), typeof C.template_id == "string" && C.template_id && (gn(C.template_id), Ke.current = C.template_id);
       }
       const I = u.items.map((C) => C.id);
       if (!Ke.current || I.indexOf(Ke.current) === -1) {
@@ -4772,16 +4772,16 @@ function fc(t) {
       }
       if (q && q.config) {
         const C = q.config;
-        qo(C.__follow_active__ === !0);
+        Eo(C.__follow_active__ === !0);
       }
-      Br.current = !0, wt((C) => C + 1);
+      Mr.current = !0, wt((C) => C + 1);
     })(), () => {
       c = !1;
     };
   }, [i]), e.useEffect(() => {
     Ve.current = _;
   }, [_]);
-  const Ko = async (c) => {
+  const Ho = async (c) => {
     try {
       const p = await fetch(M("/question-modal/survey-model-override"), {
         method: "POST",
@@ -4792,10 +4792,10 @@ function fc(t) {
     } catch {
       return D("warning", "临时模型未同步，自动分析仍用原模型"), !1;
     }
-  }, Ia = async (c) => {
-    if (Ir) return;
+  }, Aa = async (c) => {
+    if (Ar) return;
     const p = _;
-    ga(!0), st("");
+    ha(!0), st("");
     const h = typeof AbortController < "u" ? new AbortController() : null;
     Pt.current = h;
     try {
@@ -4808,10 +4808,10 @@ function fc(t) {
           session_id: le(i),
           title: k,
           questions: b,
-          model_id: zr,
+          model_id: Ir,
           mode: c,
-          with_context: pa,
-          parallel: ua,
+          with_context: ma,
+          parallel: fa,
           question_index: p,
           answers: H,
           template_id: Ke.current,
@@ -4824,11 +4824,11 @@ function fc(t) {
     } catch (u) {
       Pt.current === h && h && h.signal.aborted || u && u.name === "AbortError" ? st("已终止分析。") : st("分析请求失败：" + (u && u.message ? u.message : u));
     } finally {
-      Pt.current === h && (Pt.current = null), ga(!1), ot.current[p] = !0, xn((u) => u + 1);
+      Pt.current === h && (Pt.current = null), ha(!1), ot.current[p] = !0, xn((u) => u + 1);
     }
-  }, Ho = () => {
+  }, Uo = () => {
     const c = _;
-    delete Qe.current[c], yt(null), st(""), Ia("manual");
+    delete Qe.current[c], yt(null), st(""), Aa("manual");
   }, Et = (c) => {
     var h;
     const p = c !== void 0 ? c : Ve.current;
@@ -4853,11 +4853,11 @@ function fc(t) {
       (h = Pt.current) == null || h.abort();
     } catch {
     }
-    ga(!1);
-  }, Uo = () => {
-    Et(), st("已终止分析。");
+    ha(!1);
   }, Go = () => {
-    Be ? (yn.current = {}, ot.current = {}, We.current = {}, qt.current = !1, Pr(!1), wt((c) => c + 1), D("info", "已恢复自动答题")) : (Et(), Pr(!0), D("info", "已暂停自动答题，你可以手动作答"));
+    Et(), st("已终止分析。");
+  }, Jo = () => {
+    Be ? (yn.current = {}, ot.current = {}, We.current = {}, qt.current = !1, Br(!1), wt((c) => c + 1), D("info", "已恢复自动答题")) : (Et(), Br(!0), D("info", "已暂停自动答题，你可以手动作答"));
   };
   e.useEffect(() => {
     if (m) return;
@@ -4872,21 +4872,21 @@ function fc(t) {
       h = !1;
     };
   }, [i, _]), e.useEffect(() => {
-    m || Br.current && ne === "ai" && Lt && (!Bn(d) || !b.length || We.current[_] || F || (We.current[_] = !0, Ia("auto")));
+    m || Mr.current && ne === "ai" && Lt && (!Bn(d) || !b.length || We.current[_] || F || (We.current[_] = !0, Aa("auto")));
   }, [
     m,
     ne,
     i,
-    Io,
-    pa,
-    ua,
+    Ao,
+    ma,
+    fa,
     b,
     _,
     // backendDown 必须在内：它由 SSE 连接状态驱动，变化时要重新评估
     // 「让位还是自己分析」。漏了就永远停在让位状态（连不上也不分析）。
     Lt
   ]);
-  const Jo = () => {
+  const Zo = () => {
     const c = mn && mn.per_question || [];
     if (!c.length) return;
     if (!c.some((h) => h.type === "multi" ? String(h.choice || "").split(/[、,，]/).map((u) => u.trim()).filter(Boolean).length > 0 : String(h.choice || "").trim().length > 0)) {
@@ -4907,10 +4907,10 @@ function fc(t) {
       }), u;
     }), D("success", "已套用 AI 推荐（可继续手工调整后提交）");
   }, it = (c, p, h = !1) => {
-    Et(), bo(c), Y(!0), de(p), ht(!1), N(!0), be(i), h && pt(i, { backendReleased: !0 });
-  }, Zo = async (c, p) => {
-    const h = await ar(i, le(i));
-    return h.ok ? (it(c, p, h.released), !0) : (ht(!0), Oa(!1), !1);
+    Et(), yo(c), Y(!0), de(p), ht(!1), N(!0), be(i), h && pt(i, { backendReleased: !0 });
+  }, Qo = async (c, p) => {
+    const h = await rr(i, le(i));
+    return h.ok ? (it(c, p, h.released), !0) : (ht(!0), $a(!1), !1);
   };
   e.useEffect(() => {
     var p;
@@ -4921,7 +4921,7 @@ function fc(t) {
       // dialog) triggers.
       reqId: x,
       visStep: _,
-      answers: tr(H, c, Bt.current),
+      answers: nr(H, c, Bt.current),
       finalOther: Ae,
       finalOtherAtt: V,
       answered: m,
@@ -4933,7 +4933,7 @@ function fc(t) {
       // pastSoft / waitRetired MUST persist (同 deadReason/releasedNote 家族)：
       // 宿主会因 tool result 合并改 key、虚拟列表滚出滚回、页面刷新而反复重挂
       // 本卡；丢标志 = 已退休的行重亮，或已升级的文案退回成普通等待。
-      pastSoft: ia,
+      pastSoft: la,
       waitRetired: At,
       // 题级用时（五次裁定）：slowAt 存**计时起点**而非布尔值——重挂载后按
       // 剩余时间续算，否则用户等 59s 后滚一下卡片就要再等一分钟。slowStep 把
@@ -4966,7 +4966,7 @@ function fc(t) {
     Q,
     bt,
     Ee,
-    ia,
+    la,
     At,
     E,
     z,
@@ -4978,36 +4978,36 @@ function fc(t) {
     te
   ]), e.useEffect(() => {
     if (!m || !bt || At || !Ot.current) return;
-    let c = 0, p = !1, h = bs(i);
+    let c = 0, p = !1, h = ys(i);
     const u = () => {
       if (p) return;
       const q = Math.floor((Date.now() - bt) / 1e3);
-      if (q >= Tr) {
+      if (q >= zr) {
         rt.current = !0, cn(!0);
         return;
       }
       if (!rt.current) {
-        const I = bs(i);
-        I >= 0 && (h < 0 ? h = I : I - h >= ul && (rt.current = !0));
+        const I = ys(i);
+        I >= 0 && (h < 0 ? h = I : I - h >= fl && (rt.current = !0));
       }
-      if (!rt.current && q >= pl && !dn.current && (dn.current = !0, la(!0)), rt.current) {
+      if (!rt.current && q >= ml && !dn.current && (dn.current = !0, ca(!0)), rt.current) {
         c = setTimeout(
           () => {
             p || cn(!0);
           },
-          Math.max(1e3, (Tr - q) * 1e3)
+          Math.max(1e3, (zr - q) * 1e3)
         );
         return;
       }
       c = setTimeout(() => {
-        p || ys(u);
-      }, Zs);
+        p || xs(u);
+      }, Qs);
     };
-    return ys(u), () => {
+    return xs(u), () => {
       p = !0, clearTimeout(c);
     };
   }, [m, bt, At]);
-  const [Aa, Oa] = e.useState(!1), [$a, Lr] = e.useState(""), jr = (c, p, h) => {
+  const [Oa, $a] = e.useState(!1), [Pa, jr] = e.useState(""), Dr = (c, p, h) => {
     c.length && (p === "final" ? ve((u) => u.concat(c)) : Ie((u) => {
       const q = h || `q${_}`;
       Mt(q);
@@ -5018,22 +5018,22 @@ function fc(t) {
   e.useEffect(() => {
     if (!i) return;
     const c = (u, q, I, C) => {
-      jr(u, q, I), C && C.length ? Lr(C.join("；")) : Lr("");
-    }, p = (u) => Oa(u);
-    Dn.set(i, c), Fn.set(i, p);
-    const h = Ul(i);
-    return h.length && h.forEach((u) => jr([u.att], u.target, u.key)), Oa(Vn > 0), () => {
-      Dn.get(i) === c && Dn.delete(i), Fn.get(i) === p && Fn.delete(i);
+      Dr(u, q, I), C && C.length ? jr(C.join("；")) : jr("");
+    }, p = (u) => $a(u);
+    Fn.set(i, c), Wn.set(i, p);
+    const h = Gl(i);
+    return h.length && h.forEach((u) => Dr([u.att], u.target, u.key)), $a(Xn > 0), () => {
+      Fn.get(i) === c && Fn.delete(i), Wn.get(i) === p && Wn.delete(i);
     };
   }, [i, _]);
-  const Pa = (c, p) => Kl(i, c, p), Ba = (c, p, h) => {
-    const u = Gl(c);
+  const Ba = (c, p) => Hl(i, c, p), Ma = (c, p, h) => {
+    const u = Jl(c);
     if (u.length) {
       try {
         c.preventDefault();
       } catch {
       }
-      ao(u, i, p, h);
+      ro(u, i, p, h);
     }
   };
   e.useEffect(() => {
@@ -5061,17 +5061,17 @@ function fc(t) {
   }, [i, m, v]), e.useEffect(() => {
     if (m) return;
     let c = !0, p = 0, h = 0, u = 0, q = !1, I = !1, C = 0, oe = 0;
-    sa.current || (sa.current = Date.now());
+    oa.current || (oa.current = Date.now());
     let R = !!an(i), Ne = !1;
     const we = (j) => {
-      !c || !j || !j.request_id || (R = !0, h = 0, u = 0, q = !1, S(j.request_id), ht(!1), C && (clearTimeout(C), C = 0), tc(
+      !c || !j || !j.request_id || (R = !0, h = 0, u = 0, q = !1, S(j.request_id), ht(!1), C && (clearTimeout(C), C = 0), nc(
         i,
         j.request_id,
         j.session_id || ln(),
         j.agent_id
       ));
     }, pe = (j) => {
-      c && (C && (clearTimeout(C), C = 0), oe && (clearTimeout(oe), oe = 0), Zo(
+      c && (C && (clearTimeout(C), C = 0), oe && (clearTimeout(oe), oe = 0), Qo(
         j,
         j === "orphan" ? `本次问卷已失效：问卷服务在作答期间重启，原来的等待已中断。
 无需再操作，请直接在对话中继续。` : `本次问卷已失效：后端已不再保留这条记录（可能已过期或服务曾重启）。
@@ -5079,7 +5079,7 @@ function fc(t) {
       ));
     }, Wt = an(i), dt = async () => {
       if (!Wt) return !1;
-      const j = await ac(Wt.request_id);
+      const j = await rc(Wt.request_id);
       if (!c) return !0;
       if (j.kind === "found") {
         const he = j.data;
@@ -5095,7 +5095,7 @@ function fc(t) {
                 if (me) {
                   me.kind === "skipped" && !me.answers && Y(!0);
                   const Kt = String(me.skip_reason || "").trim();
-                  Kt && re((Za) => Za || Kt), B(Jt(b, me)), de(Jt(b, me)), N(!0), be(i);
+                  Kt && re((Qa) => Qa || Kt), B(Jt(b, me)), de(Jt(b, me)), N(!0), be(i);
                   return;
                 }
                 Ce(!0);
@@ -5107,14 +5107,14 @@ function fc(t) {
             pe("gone");
             return;
           }
-          const he = Date.now() - (sa.current || Date.now());
-          if (p >= 12 && he >= Vl) {
+          const he = Date.now() - (oa.current || Date.now());
+          if (p >= 12 && he >= Xl) {
             pe("gone");
             return;
           }
         }
-        if (h >= ro) {
-          if (Date.now() - (u || Date.now()) >= oo) {
+        if (h >= so) {
+          if (Date.now() - (u || Date.now()) >= io) {
             if (q = !0, !I) {
               I = !0;
               try {
@@ -5130,13 +5130,13 @@ function fc(t) {
             }
             return;
           }
-          C = setTimeout(ie, so);
+          C = setTimeout(ie, oo);
           return;
         }
-        C = setTimeout(ie, p < Yl ? Xl : 5e3);
+        C = setTimeout(ie, p < Rl ? Yl : 5e3);
       }
     }, $e = () => {
-      Dl(i, le(i)).then((j) => {
+      Fl(i, le(i)).then((j) => {
         if (c) {
           if (j.kind === "found") {
             we(j.data);
@@ -5150,7 +5150,7 @@ function fc(t) {
             Ce(!1);
             return;
           }
-          Zl(le(i)).then((he) => {
+          Ql(le(i)).then((he) => {
             if (c) {
               if (he) {
                 if (he.tool_call_id && i && he.tool_call_id !== i) {
@@ -5173,7 +5173,7 @@ function fc(t) {
                   if (me) {
                     me.kind === "skipped" && !me.answers && Y(!0);
                     const Kt = String(me.skip_reason || "").trim();
-                    Kt && re((Za) => Za || Kt), N(!0), be(i);
+                    Kt && re((Qa) => Qa || Kt), N(!0), be(i);
                     return;
                   }
                   Ce(!0);
@@ -5196,17 +5196,17 @@ function fc(t) {
     };
     return oe = setTimeout(() => {
       c && ht(!0);
-    }, Ql), ie(), () => {
+    }, Vl), ie(), () => {
       c = !1, C && clearTimeout(C), oe && clearTimeout(oe);
     };
   }, [m, i]);
-  const Dr = async () => {
+  const Fr = async () => {
     A(!0);
     try {
       const c = le(i);
-      let p = await ar(i, c);
+      let p = await rr(i, c);
       if ((!p.released || p.reason === "orphan") && p.reason !== "network" && c) {
-        const u = await qs(c);
+        const u = await Es(c);
         u.ok && u.released ? p = u : u.ok && !p.ok && (p = { ok: !0, released: !1, reason: "gone" });
       }
       if (!p.ok)
@@ -5237,13 +5237,13 @@ function fc(t) {
     } finally {
       A(!1);
     }
-  }, Fr = async () => {
+  }, Wr = async () => {
     A(!0);
     try {
       const c = le(i);
-      let p = await ar(i, c);
+      let p = await rr(i, c);
       if ((!p.released || p.reason === "orphan") && p.reason !== "network" && c) {
-        const u = await qs(c);
+        const u = await Es(c);
         u.ok && u.released ? p = u : u.ok && !p.ok && (p = { ok: !0, released: !1, reason: "gone" });
       }
       if (!p.ok) {
@@ -5260,7 +5260,7 @@ function fc(t) {
     } finally {
       A(!1);
     }
-  }, Qo = e.createElement(
+  }, Vo = e.createElement(
     "svg",
     {
       width: 13,
@@ -5304,12 +5304,12 @@ function fc(t) {
       background: "transparent",
       color: "var(--app-warning-text, #d46b08)"
     }
-  }, Qo), Vo = e.createElement(
+  }, Vo), Xo = e.createElement(
     "div",
     {
       role: "dialog",
       "aria-label": "确认释放阻塞",
-      ref: $r,
+      ref: Pr,
       style: {
         position: "absolute",
         top: 34,
@@ -5388,7 +5388,7 @@ function fc(t) {
         }
       }, "确定")
     )
-  ), wn = Ta ? Vo : null, qn = Je(b, H), lt = qn.length, Me = _ >= lt, se = Me ? -1 : qn[_], jt = Me ? lt : _;
+  ), wn = za ? Xo : null, qn = Je(b, H), lt = qn.length, Me = _ >= lt, se = Me ? -1 : qn[_], jt = Me ? lt : _;
   e.useEffect(() => {
     if (Gt(ge("mode", "manual")) !== "manual") return;
     let p = String(ge("notify_channel_pc", "") || "");
@@ -5398,9 +5398,9 @@ function fc(t) {
     }
     if (p !== "browser" || m || X || Se || !Bn(d) || !b.length) return;
     const h = Je(b, H).filter((u) => !Tt(H[`q${u}`])).length;
-    dl(i, k, h);
-  }, [ca, m, X, Se, jt]);
-  const En = Math.max(0, Number(ge("slow_question_sec", ml)) || 0) * 1e3, Xo = Math.round(En / 1e3);
+    pl(i, k, h);
+  }, [da, m, X, Se, jt]);
+  const En = Math.max(0, Number(ge("slow_question_sec", ul)) || 0) * 1e3, Yo = Math.round(En / 1e3);
   e.useEffect(() => {
     if (m || X || Se || En <= 0) return;
     if (z !== jt) {
@@ -5432,13 +5432,13 @@ function fc(t) {
     b.forEach((q, I) => {
       h.indexOf(I) === -1 && delete p[`q${I}`];
     }), pt(i, {
-      answers: tr(p, (u = en(i)) == null ? void 0 : u.answers, Bt.current)
+      answers: nr(p, (u = en(i)) == null ? void 0 : u.answers, Bt.current)
     }), Ie(p);
   };
   e.useEffect(() => {
     _ > lt && $(lt);
   }, [lt, _]);
-  const Ma = async (c, p) => {
+  const La = async (c, p) => {
     const h = await fetch(M(c), {
       method: "POST",
       headers: L(),
@@ -5449,46 +5449,46 @@ function fc(t) {
       throw q.status = h.status, q;
     }
     return u;
-  }, La = () => {
+  }, ja = () => {
     var c;
-    return sc(tr(
-      lc(b, H),
+    return oc(nr(
+      cc(b, H),
       (c = en(i)) == null ? void 0 : c.answers,
       Bt.current
     ));
-  }, Yo = () => !!ge("gate_unsaved", !0), Ro = (c) => lo(c), Wr = (c, p) => {
-    if (!Yo()) return [];
-    const h = new Set(Je(b, c)), u = (I) => h.has(I) && !Tt(c[`q${I}`]) && !Ro(b[I]), q = [];
+  }, Ro = () => !!ge("gate_unsaved", !0), ei = (c) => co(c), Kr = (c, p) => {
+    if (!Ro()) return [];
+    const h = new Set(Je(b, c)), u = (I) => h.has(I) && !Tt(c[`q${I}`]) && !ei(b[I]), q = [];
     return typeof p == "number" ? (u(p) && q.push(p + 1), q) : (b.forEach((I, C) => {
       u(C) && q.push(C + 1);
     }), q);
-  }, Kr = (c, p, h) => {
+  }, Hr = (c, p, h) => {
     const u = "第 " + c.join("、") + " 题", q = h === "提交" ? "请选择后再提交；如需跳过，请点「跳过并提交」或逐题「跳过本题」。" : "请选择后再继续；如需跳过，请点「跳过本题」。";
     It("⛔ " + u + "尚未选择。" + q);
     const I = Je(b, p).length;
-    Ma("/question-modal/gate-block", {
+    La("/question-modal/gate-block", {
       request_id: x,
       tool_call_id: i,
       session_id: le(i),
       missing: c,
       answered: I - c.length,
       total: I,
-      bundle: fs
+      bundle: gs
     }).catch(() => {
     });
-  }, ja = async (c, p = !1) => {
+  }, Da = async (c, p = !1) => {
     if (!x)
       return D("warning", "问卷尚未就绪，请稍候"), "not-ready";
-    const h = La();
+    const h = ja();
     if (!p) {
-      const u = Wr(h);
+      const u = Kr(h);
       if (u.length)
-        return Kr(u, h, "提交"), "blocked";
+        return Hr(u, h, "提交"), "blocked";
       It("");
     }
     A(!0);
     try {
-      const u = await Ma("/question-modal/answer", {
+      const u = await La("/question-modal/answer", {
         request_id: x,
         session_id: le(i),
         answers: h,
@@ -5504,21 +5504,21 @@ function fc(t) {
         `本次问卷已失效：问卷服务在作答期间重启，原来的等待已中断。
 无需再操作，请直接在对话中继续。`,
         !0
-      ), D("info", "本次问卷已失效，已关闭"), "sent") : (be(i), de(rc(b, h, Ae, V)), oa(Date.now()), la(!1), cn(!1), rt.current = !1, dn.current = !1, Ot.current = !0, N(!0), "sent");
+      ), D("info", "本次问卷已失效，已关闭"), "sent") : (be(i), de(sc(b, h, Ae, V)), ia(Date.now()), ca(!1), cn(!1), rt.current = !1, dn.current = !1, Ot.current = !0, N(!0), "sent");
     } catch (u) {
       return u && u.status === 404 ? (it(
         "gone",
         `本次问卷已失效：后端已不再保留这条记录（可能已过期或服务曾重启）。
 无需再操作，请直接在对话中继续。`,
         !0
-      ), D("info", "本次问卷已失效，已关闭"), "blocked") : (D("error", "提交失败: " + u.message), p ? (qt.current = !1, za.current += 1, za.current >= Qa && D(
+      ), D("info", "本次问卷已失效，已关闭"), "blocked") : (D("error", "提交失败: " + u.message), p ? (qt.current = !1, Ia.current += 1, Ia.current >= Va && D(
         "warning",
-        "自动提交连续失败 " + Qa + " 次，已停止重试。请手动点「提交」，或检查网络/模型限额后重试。"
+        "自动提交连续失败 " + Va + " 次，已停止重试。请手动点「提交」，或检查网络/模型限额后重试。"
       ), xn((q) => q + 1), "not-ready") : "blocked");
     } finally {
       A(!1);
     }
-  }, ei = () => {
+  }, ti = () => {
     se < 0 || (at && It(""), Et(Ve.current), We.current[Ve.current] = !0, Mt(`q${se}`), Ie((c) => {
       const p = { ...c };
       p[`q${se}`] = {
@@ -5532,25 +5532,25 @@ function fc(t) {
         h.indexOf(q) === -1 && delete p[`q${q}`];
       }), p;
     }), $((c) => c + 1));
-  }, ti = () => {
+  }, ni = () => {
     if (Me) {
-      ja();
+      Da();
       return;
     }
-    const c = La(), p = Wr(c, se);
+    const c = ja(), p = Kr(c, se);
     if (p.length) {
-      Kr(p, c, "下一步");
+      Hr(p, c, "下一步");
       return;
     }
     at && It(""), $((h) => h + 1);
-  }, ni = async () => {
+  }, ai = async () => {
     if (!x) {
       D("warning", "问卷尚未就绪，请稍候");
       return;
     }
     Et(), A(!0);
     try {
-      const c = await Ma("/question-modal/skip", {
+      const c = await La("/question-modal/skip", {
         request_id: x,
         session_id: le(i)
       });
@@ -5563,7 +5563,7 @@ function fc(t) {
         ), D("info", "本次问卷已失效，已关闭");
         return;
       }
-      D("info", "已跳过问卷"), be(i), Y(!0), re("用户跳过了本次问卷（在卡片上点了「跳过问卷」）"), de("用户跳过了本次问卷。"), oa(Date.now()), la(!1), cn(!1), rt.current = !1, dn.current = !1, Ot.current = !0, N(!0);
+      D("info", "已跳过问卷"), be(i), Y(!0), re("用户跳过了本次问卷（在卡片上点了「跳过问卷」）"), de("用户跳过了本次问卷。"), ia(Date.now()), ca(!1), cn(!1), rt.current = !1, dn.current = !1, Ot.current = !0, N(!0);
     } catch (c) {
       if (c && c.status === 404) {
         it(
@@ -5582,23 +5582,23 @@ function fc(t) {
   e.useEffect(() => {
     if (m || ne !== "ai" && ne !== "recommend" || Be || (ne === "recommend" || ne === "ai") && !Lt || !Bn(d) || !b.length || F) return;
     if (Me) {
-      if (qt.current || za.current >= Qa) return;
-      const R = La();
+      if (qt.current || Ia.current >= Va) return;
+      const R = ja();
       if (!qn.every(
         (we, pe) => !!ot.current[pe] || Tt(R[`q${we}`])
       ) || !x) return;
-      qt.current = !0, ja(void 0, !0).then((we) => {
+      qt.current = !0, Da(void 0, !0).then((we) => {
         we === "not-ready" && (qt.current = !1);
       });
       return;
     }
     const c = _;
     if (yn.current[c] || ne === "ai" && !ot.current[c]) return;
-    const p = qn[c], h = b[p], u = ce(h), q = xs(h), I = ks(Qe.current[c], p);
+    const p = qn[c], h = b[p], u = ce(h), q = ks(h), I = vs(Qe.current[c], p);
     if (ne === "ai" && !ot.current[c]) return;
     yn.current[c] = !0;
     const C = q.length ? q.join("、") : I, oe = !!C;
-    Mt(`q${p}`), oe || (bn.current[p] = !0, Bo((R) => R + 1), D("warning", "第 " + (p + 1) + " 题没有可用的推荐，已标记为未作答")), Ie((R) => {
+    Mt(`q${p}`), oe || (bn.current[p] = !0, Mo((R) => R + 1), D("warning", "第 " + (p + 1) + " 题没有可用的推荐，已标记为未作答")), Ie((R) => {
       const Ne = { ...R }, we = `q${p}`, pe = Ne[we] || { type: u, value: u === "multi" ? [] : "", other: "" };
       if (!oe)
         Ne[we] = {
@@ -5644,7 +5644,7 @@ function fc(t) {
     F,
     i,
     _,
-    Mo,
+    Lo,
     lt,
     d,
     // reqId 必须在内：自动提交要等它就绪（竞态修复，见末页分支注释）。
@@ -5659,7 +5659,7 @@ function fc(t) {
     let c = !0;
     const p = (u) => {
       if (!(!c || !u)) {
-        Dt.current = !0, typeof u.source == "string" && wo(u.source), Ft.current = !0;
+        Dt.current = !0, typeof u.source == "string" && qo(u.source), Ft.current = !0;
         try {
           if (Array.isArray(u.questions) && u.questions.length && (!b || b.length), u.answers && typeof u.answers == "object" && (Ie((I) => {
             const C = { ...I };
@@ -5677,7 +5677,7 @@ function fc(t) {
           u.per_question && typeof u.per_question == "object" && Object.keys(u.per_question).forEach((I) => {
             const C = parseInt(I, 10);
             !isNaN(C) && u.per_question[I] && (Qe.current[C] = u.per_question[I]);
-          }), u.status === "submitted" && (oa((I) => I || Date.now()), u.released && pt(i, { backendReleased: !0 }), N(!0), be(i));
+          }), u.status === "submitted" && (ia((I) => I || Date.now()), u.released && pt(i, { backendReleased: !0 }), N(!0), be(i));
           const q = String(u.skip_reason || "").trim();
           q && re((I) => I || q), typeof u.mode == "string" && u.mode && (Ge.current.mode = Gt(u.mode)), Object.keys(u.answers || {}).forEach((I) => {
             Ge.current["a:" + I] = JSON.stringify(u.answers[I] || {});
@@ -5689,19 +5689,19 @@ function fc(t) {
         }
       }
     };
-    El(i).then((u) => {
+    Sl(i).then((u) => {
       !c || !u || !u.found || !u.state || (ct.current = Math.max(ct.current, u.rev), p(u.state));
     });
-    const h = Sl(i, {
+    const h = _l(i, {
       onSnapshot: (u, q) => {
         ct.current = Math.max(ct.current, u), q && p(q);
       },
       onChange: (u) => {
         const q = parseInt(u.rev || 0, 10) || 0;
-        q && q <= ct.current && u.origin !== Xn() || (ct.current = Math.max(ct.current, q), !(u.origin && u.origin === Xn()) && p(u.state));
+        q && q <= ct.current && u.origin !== Yn() || (ct.current = Math.max(ct.current, q), !(u.origin && u.origin === Yn()) && p(u.state));
       },
       onStatus: (u) => {
-        c && Lo((q) => q === !u ? q : !u);
+        c && jo((q) => q === !u ? q : !u);
       }
     });
     return () => {
@@ -5735,14 +5735,14 @@ function fc(t) {
     marginBottom: 8,
     color: "var(--app-text, inherit)",
     fontSize: 13
-  }, Da = {
+  }, Fa = {
     marginBottom: 14,
     paddingBottom: 12,
     borderBottom: "1px solid var(--app-border-subtle, rgba(127,127,127,0.15))",
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between"
-  }, Fa = { flex: 1, display: "flex", alignItems: "center", gap: 8 }, _n = { fontSize: 14, fontWeight: 600, color: "var(--app-text, inherit)" }, Wa = {
+  }, Wa = { flex: 1, display: "flex", alignItems: "center", gap: 8 }, _n = { fontSize: 14, fontWeight: 600, color: "var(--app-text, inherit)" }, Ka = {
     background: "var(--app-accent-soft, rgba(255,127,22,0.14))",
     borderRadius: 14,
     padding: "2px 10px",
@@ -5751,11 +5751,11 @@ function fc(t) {
     color: "var(--app-accent-text, var(--app-accent, #ff7f16))",
     fontFamily: "SF Mono,Monaco,Consolas,monospace",
     flex: "none"
-  }, Hr = { display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }, Ka = {
+  }, Ur = { display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }, Ha = {
     fontSize: 12,
     color: "var(--app-text-tertiary, inherit)",
     fontWeight: 500
-  }, ai = { display: "flex", flexDirection: "column", gap: 8 }, Ha = {
+  }, ri = { display: "flex", flexDirection: "column", gap: 8 }, Ua = {
     display: "flex",
     gap: 8,
     justifyContent: "flex-end",
@@ -5774,19 +5774,19 @@ function fc(t) {
     justifyContent: "center",
     gap: 4,
     cursor: "pointer"
-  }, Ur = {
+  }, Gr = {
     ...Nn,
     background: "transparent",
     border: "1.5px solid var(--app-border-strong, rgba(127,127,127,0.45))",
     color: "var(--app-text-secondary, inherit)",
     boxShadow: "none"
-  }, ri = {
+  }, si = {
     ...Nn,
     border: "none",
     background: "linear-gradient(135deg, var(--app-accent, #ff7f16) 0%, var(--app-accent-active, #d96a10) 100%)",
     color: "var(--app-text-inverse, #fff)",
     boxShadow: "0 2px 8px var(--app-accent-ring, rgba(255,127,22,0.2))"
-  }, Ua = {
+  }, Ga = {
     ...Nn,
     width: "100%",
     justifyContent: "flex-start",
@@ -5804,13 +5804,13 @@ function fc(t) {
     height: "auto",
     minHeight: 32,
     alignItems: "center"
-  }, Gr = {
+  }, Jr = {
     // Restored to the original look (user asked for options to stay as-is).
-    ...Ua,
+    ...Ga,
     border: "1.5px solid var(--app-accent, #ff7f16)",
     color: "var(--app-accent, #ff7f16)",
     background: "var(--app-accent-soft, rgba(255,127,22,0.08))"
-  }, Jr = {
+  }, Zr = {
     flex: "none",
     marginRight: 8,
     fontSize: 10,
@@ -5821,10 +5821,10 @@ function fc(t) {
     color: "var(--app-accent, #ff7f16)",
     background: "transparent",
     border: "1.5px solid var(--app-accent, #ff7f16)"
-  }, si = { height: 32, fontSize: 13, borderRadius: 8 }, Zr = { fontSize: 13, borderRadius: 8, lineHeight: 1.5 }, Qr = (c) => {
+  }, oi = { height: 32, fontSize: 13, borderRadius: 8 }, Qr = { fontSize: 13, borderRadius: 8, lineHeight: 1.5 }, Vr = (c) => {
     const p = Te(c);
     return Z.type === "multi" ? Array.isArray(Z.value) && Z.value.indexOf(p) !== -1 : Z.value === p;
-  }, Vr = Qr(xe), Xr = (c) => {
+  }, Xr = Vr(xe), Yr = (c) => {
     if (m || F) return;
     const p = Te(c);
     if (Z.type === "multi") {
@@ -5846,12 +5846,12 @@ function fc(t) {
         attachments: h ? Z.attachments : []
       });
     }
-  }, oi = !!ge("show_recommend_badge", !0), Yr = ge("badge_position", "left") === "right", ii = ge("badge_style", "rect") === "round", Rr = (c) => c && oi ? e.createElement("span", {
+  }, ii = !!ge("show_recommend_badge", !0), Rr = ge("badge_position", "left") === "right", li = ge("badge_style", "rect") === "round", es = (c) => c && ii ? e.createElement("span", {
     key: "rec",
     className: "qm-rec-badge",
     "data-qm-rec": "true",
-    style: ii ? { ...Jr, borderRadius: 999 } : Jr
-  }, "AI 推荐") : null, li = !!ge("auto_number_options", !0), ci = !!ge("highlight_recommended", !1), di = { background: "var(--app-accent-faint, rgba(255,127,22,0.08))" }, es = (c, p, h, u, q, I) => e.createElement(
+    style: li ? { ...Zr, borderRadius: 999 } : Zr
+  }, "AI 推荐") : null, ci = !!ge("auto_number_options", !0), di = !!ge("highlight_recommended", !1), pi = { background: "var(--app-accent-faint, rgba(255,127,22,0.08))" }, ts = (c, p, h, u, q, I) => e.createElement(
     "button",
     {
       key: u,
@@ -5862,15 +5862,15 @@ function fc(t) {
       // lives in the left badge.  btnRowRec is intentionally empty (kept so a
       // future tweak has one obvious home).
       // 推荐项底色（c3）：默认关闭——只用徽章表达，避免被误读成「已选中」。
-      style: q && ci ? { ...p ? Gr : Ua, ...di } : p ? Gr : Ua,
+      style: q && di ? { ...p ? Jr : Ga, ...pi } : p ? Jr : Ga,
       onClick: h
     },
     // 徽章位置可配（c1）：默认在选项文字左侧。
-    Yr ? null : Rr(q),
+    Rr ? null : es(q),
     e.createElement("span", {
       style: { flex: 1, minWidth: 0, whiteSpace: "normal", textAlign: "left" }
-    }, (p ? "✓ " : "") + (I && li ? I + ". " : "") + c),
-    Yr ? Rr(q) : null
+    }, (p ? "✓ " : "") + (I && ci ? I + ". " : "") + c),
+    Rr ? es(q) : null
   );
   if (!m && !Bn(d))
     return e.createElement(
@@ -5878,11 +5878,11 @@ function fc(t) {
       { style: Sn, className: "qm-card", "data-qm-card": "true", "data-qm-card-id": i },
       e.createElement(
         "div",
-        { style: Da, className: "qm-header" },
+        { style: Fa, className: "qm-header" },
         e.createElement(
           "div",
-          { style: Fa },
-          Va(e),
+          { style: Wa },
+          Xa(e),
           e.createElement("span", { style: _n, className: "qm-title" }, k)
         ),
         e.createElement(
@@ -5894,19 +5894,19 @@ function fc(t) {
           // 按钮移除，不留多套并存）。准备中的卡同样会把会话锁死，越过
           // stuck 阈值后必须仍有唯一逃生口；点击走基线 rescue 逻辑
           // （converge 收尾 + toast，语义与 334ad7b 逐字一致）。
-          zt ? vn(Dr, "qm-release-lock-prep") : null,
-          e.createElement("span", { style: Wa }, "准备中")
+          zt ? vn(Fr, "qm-release-lock-prep") : null,
+          e.createElement("span", { style: Ka }, "准备中")
         )
       ),
       e.createElement("div", {
-        style: { ...Hr, color: "var(--app-text-tertiary, inherit)", fontSize: 12 }
+        style: { ...Ur, color: "var(--app-text-tertiary, inherit)", fontSize: 12 }
       }, "正在准备题目…"),
       // US-010: 🔒 二次确认气泡挂卡片根。
       wn
     );
   if (m) {
     const c = () => {
-      const h = bl({
+      const h = yl({
         submittedAt: bt,
         deadReason: Se,
         releasedNote: te,
@@ -5914,7 +5914,7 @@ function fc(t) {
         // retired = 后台计时到寿命上限 → 整行退休（也覆盖「判定成功后等到退休」
         // 那条路径：判定成功只停轮询、不改视图）。
         retired: At,
-        pastSoft: ia,
+        pastSoft: la,
         // observed = 本实例真的在等这段。历史卡（提交超出寿命窗口）为 false，
         // 绝不显示「模型处理中」，也不挂释放按钮（用户裁定 q1=分情况）。
         observed: !!Ot.current
@@ -5931,7 +5931,7 @@ function fc(t) {
           color: h.phase === "stalled" ? "var(--app-warning-text, #d46b08)" : "var(--app-text-secondary, inherit)"
         },
         title: "问卷已提交并放行，agent 正在生成回复（后台计时，不占用页面）"
-      }, hl(h.phase)) : null;
+      }, bl(h.phase)) : null;
     }, p = !!Ot.current;
     return X && !Oe ? e.createElement(
       "div",
@@ -6007,7 +6007,7 @@ function fc(t) {
       e.createElement("button", {
         type: "button",
         style: {
-          ...Ur,
+          ...Gr,
           minWidth: 0,
           height: 26,
           padding: "0 10px",
@@ -6024,7 +6024,7 @@ function fc(t) {
       // never cancelled behind the user's back.
       // 用户裁定 q1=**分情况**：本实例真的在等这段才常驻；纯历史卡不显示。
       // US-005: 释放入口收口到行尾 🔒 icon（原「释放阻塞」按钮移除）。
-      p ? vn(Fr, "qm-release-lock-fold") : null,
+      p ? vn(Wr, "qm-release-lock-fold") : null,
       // US-010: 🔒 二次确认气泡挂卡片根（折叠行经 card spread 已有 relative）。
       wn
     ) : e.createElement(
@@ -6032,11 +6032,11 @@ function fc(t) {
       { style: Sn, className: "qm-card", "data-qm-card": "true", "data-qm-card-id": i },
       e.createElement(
         "div",
-        { style: { ...Da, marginBottom: 8, paddingBottom: 8 } },
+        { style: { ...Fa, marginBottom: 8, paddingBottom: 8 } },
         e.createElement(
           "div",
-          { style: Fa },
-          Va(e),
+          { style: Wa },
+          Xa(e),
           e.createElement("span", { style: _n }, k)
         ),
         e.createElement(
@@ -6046,10 +6046,10 @@ function fc(t) {
           },
           // US-005: 释放入口收口到 header 🔒 icon（原底部「释放阻塞」按钮
           // 移除，不留多套并存）；出现条件沿用 showRelease 判定。
-          p ? vn(Fr, "qm-release-lock-ans") : null,
+          p ? vn(Wr, "qm-release-lock-ans") : null,
           e.createElement(
             "span",
-            { style: { ...Wa, color: Se ? "var(--app-warning-text, #d46b08)" : "var(--app-success-text, #389e0d)" } },
+            { style: { ...Ka, color: Se ? "var(--app-warning-text, #d46b08)" : "var(--app-success-text, #389e0d)" } },
             Se ? "已失效" : X ? "已跳过" : "已完成"
           )
         )
@@ -6090,18 +6090,18 @@ function fc(t) {
         }
       }, X ? Q ? Q + `
 
-` + Wn(b) : `已跳过本次问卷。
+` + Kn(b) : `已跳过本次问卷。
 
-` + Wn(b) : Q || T || v || `本条问卷的回答已不在插件缓存中（插件可能已重启）。
+` + Kn(b) : Q || T || v || `本条问卷的回答已不在插件缓存中（插件可能已重启）。
 完整内容可在会话记录/历史中查看。
 
-` + Wn(b)),
+` + Kn(b)),
       X && Oe ? e.createElement(
         "div",
-        { style: Ha },
+        { style: Ua },
         e.createElement("button", {
           type: "button",
-          style: Ur,
+          style: Gr,
           onClick: () => nt(!1)
         }, "收起")
       ) : null,
@@ -6109,7 +6109,7 @@ function fc(t) {
       // guarantee the agent was unparked, so keep a manual release available.
       e.createElement(
         "div",
-        { style: { ...Ha, marginTop: 8, gap: 10 } },
+        { style: { ...Ua, marginTop: 8, gap: 10 } },
         te ? e.createElement("span", {
           style: {
             flex: 1,
@@ -6123,7 +6123,7 @@ function fc(t) {
       wn
     );
   }
-  const Ga = U && z === jt, ts = !m && !Me && Po >= 0 && bn.current[se] ? e.createElement("div", {
+  const Ja = U && z === jt, ns = !m && !Me && Bo >= 0 && bn.current[se] ? e.createElement("div", {
     key: "norec",
     className: "qm-norec-note",
     "data-qm-norec": "true",
@@ -6137,7 +6137,7 @@ function fc(t) {
       border: "1px solid var(--app-warning-border, rgba(255,166,0,0.35))",
       color: "var(--app-text-secondary, #6b6b6b)"
     }
-  }, "⚠ 本题没有可用的推荐，已标记为未作答（可手动选择后继续）") : null, ns = Object.keys(bn.current).map((c) => Number(c)).filter((c) => bn.current[c] && Number.isFinite(c)).sort((c, p) => c - p), pi = Me && ns.length ? e.createElement("div", {
+  }, "⚠ 本题没有可用的推荐，已标记为未作答（可手动选择后继续）") : null, as = Object.keys(bn.current).map((c) => Number(c)).filter((c) => bn.current[c] && Number.isFinite(c)).sort((c, p) => c - p), mi = Me && as.length ? e.createElement("div", {
     key: "norec-sum",
     className: "qm-norec-sum",
     "data-qm-norec-sum": "true",
@@ -6151,29 +6151,29 @@ function fc(t) {
       border: "1px solid var(--app-warning-border, rgba(255,166,0,0.35))",
       color: "var(--app-text-secondary, #6b6b6b)"
     }
-  }, "⚠ 第 " + ns.map((c) => c + 1).join("、") + " 题没有可用推荐，已按未作答提交") : null;
+  }, "⚠ 第 " + as.map((c) => c + 1).join("、") + " 题没有可用推荐，已按未作答提交") : null;
   let Cn = null;
   if (Me)
     Cn = e.createElement(
       "div",
       null,
-      e.createElement("div", { style: Ka }, "其他意见（可选）"),
-      pi,
+      e.createElement("div", { style: Ha }, "其他意见（可选）"),
+      mi,
       e.createElement(o, {
         rows: 2,
         placeholder: "补充意见（可选，可粘贴图片/文件）",
         value: Ae,
-        style: Zr,
+        style: Qr,
         onChange: (c) => ae(c.target.value),
-        onPaste: (c) => Ba(c, "final", "final")
+        onPaste: (c) => Ma(c, "final", "final")
       }),
-      rr({
+      sr({
         R: e,
         files: V,
         disabled: m || F,
-        uploading: Aa,
-        error: $a,
-        onPick: () => Pa("final", "final"),
+        uploading: Oa,
+        error: Pa,
+        onPick: () => Ba("final", "final"),
         onRemove: (c) => ve((p) => p.filter((h, u) => u !== c))
       })
     );
@@ -6181,23 +6181,23 @@ function fc(t) {
     Cn = e.createElement(
       "div",
       null,
-      e.createElement("div", { style: { ...Ka, fontSize: 13, color: "var(--app-text, inherit)" } }, Jn(_e, se)),
-      ts,
+      e.createElement("div", { style: { ...Ha, fontSize: 13, color: "var(--app-text, inherit)" } }, Zn(_e, se)),
+      ns,
       e.createElement(o, {
         rows: 2,
         placeholder: "请输入...（可直接粘贴图片/文件）",
         value: typeof Z.value == "string" ? Z.value : "",
-        style: Zr,
+        style: Qr,
         onChange: (c) => _t({ ...Z, value: c.target.value, other: "" }),
-        onPaste: (c) => Ba(c, "q", St)
+        onPaste: (c) => Ma(c, "q", St)
       }),
-      rr({
+      sr({
         R: e,
         files: Z.attachments || [],
         disabled: m || F,
-        uploading: Aa,
-        error: $a,
-        onPick: () => Pa("q", St),
+        uploading: Oa,
+        error: Pa,
+        onPick: () => Ba("q", St),
         onRemove: (c) => _t({
           ...Z,
           attachments: (Z.attachments || []).filter((p, h) => h !== c)
@@ -6205,28 +6205,28 @@ function fc(t) {
       })
     );
   else if (_e) {
-    const c = xs(_e), p = ks(mn, se), h = c.length ? c : p ? [p] : c, u = (_e.options || []).map((q, I) => es(
+    const c = ks(_e), p = vs(mn, se), h = c.length ? c : p ? [p] : c, u = (_e.options || []).map((q, I) => ts(
       Fe(q),
-      Qr(q),
-      () => Xr(q),
+      Vr(q),
+      () => Yr(q),
       "o" + I,
-      Al(_e, q, h),
+      Ol(_e, q, h),
       I + 1
     ));
-    u.push(es("其他", Vr, () => Xr(xe), "other")), Vr && (u.push(e.createElement(a, {
+    u.push(ts("其他", Xr, () => Yr(xe), "other")), Xr && (u.push(e.createElement(a, {
       key: "oi",
       placeholder: "请填写（可直接粘贴图片/文件）",
       value: Z.other,
-      style: { ...si, marginTop: 2 },
+      style: { ...oi, marginTop: 2 },
       onChange: (q) => _t({ ...Z, other: q.target.value }),
-      onPaste: (q) => Ba(q, "q", St)
-    })), u.push(rr({
+      onPaste: (q) => Ma(q, "q", St)
+    })), u.push(sr({
       R: e,
       files: Z.attachments || [],
       disabled: m || F,
-      uploading: Aa,
-      error: $a,
-      onPick: () => Pa("q", St),
+      uploading: Oa,
+      error: Pa,
+      onPick: () => Ba("q", St),
       onRemove: (q) => _t({
         ...Z,
         attachments: (Z.attachments || []).filter((I, C) => C !== q)
@@ -6234,12 +6234,12 @@ function fc(t) {
     }))), Cn = e.createElement(
       "div",
       null,
-      e.createElement("div", { style: { ...Ka, fontSize: 13, color: "var(--app-text, inherit)" } }, Jn(_e, se)),
-      ts,
-      e.createElement("div", { style: { ...ai, marginTop: 8 } }, u)
+      e.createElement("div", { style: { ...Ha, fontSize: 13, color: "var(--app-text, inherit)" } }, Zn(_e, se)),
+      ns,
+      e.createElement("div", { style: { ...ri, marginTop: 8 } }, u)
     );
   }
-  const Ja = lt + 1, mi = Me ? Ja + "/" + Ja : _ + 1 + "/" + Ja, as = (c, p, h, u, q) => e.createElement("button", {
+  const Za = lt + 1, ui = Me ? Za + "/" + Za : _ + 1 + "/" + Za, rs = (c, p, h, u, q) => e.createElement("button", {
     type: "button",
     title: c,
     "aria-label": c,
@@ -6258,7 +6258,7 @@ function fc(t) {
       background: p ? "var(--app-surface-subtle, rgba(127,127,127,0.10))" : "transparent",
       color: "var(--app-text-secondary, inherit)"
     }
-  }, u), ui = e.createElement(
+  }, u), fi = e.createElement(
     "span",
     {
       style: { display: "inline-flex", alignItems: "center", gap: 3 }
@@ -6267,7 +6267,7 @@ function fc(t) {
     e.createElement("span", {
       style: { fontSize: 10, color: "var(--app-text-tertiary, inherit)" }
     }, "▾")
-  ), fi = e.createElement(
+  ), gi = e.createElement(
     "svg",
     {
       width: 14,
@@ -6349,11 +6349,11 @@ function fc(t) {
         color: "var(--app-text-tertiary, inherit)"
       }
     }, "›") : null
-  ), rs = (Ea || []).find((c) => c.id === Xe), gi = rs ? rs.name : "默认模板", hi = e.createElement(
+  ), ss = (Sa || []).find((c) => c.id === Xe), hi = ss ? ss.name : "默认模板", bi = e.createElement(
     "div",
     { style: Tn, role: "menu", className: "qm-hdr-pop" },
     e.createElement("div", { style: zn }),
-    In("选择模板（当前：" + gi + "）", {
+    In("选择模板（当前：" + hi + "）", {
       disabled: m || F,
       onClick: () => {
         Pe(!1), xt(!1), vt(!1), He(!1), Ue(!1), Ye(!0);
@@ -6366,7 +6366,7 @@ function fc(t) {
       // skipCurrent 无意义 → 置灰（原按钮此时文案变「跳过并提交」）。
       disabled: m || F || Me,
       onClick: () => {
-        Pe(!1), ei();
+        Pe(!1), ti();
       }
     }),
     In("跳过并提交", {
@@ -6374,7 +6374,7 @@ function fc(t) {
       // 不套空答卷闸门（allowEmpty=true），空白按跳过表态一并提交。
       disabled: m || F,
       onClick: () => {
-        Pe(!1), ja(void 0, !0);
+        Pe(!1), Da(void 0, !0);
       }
     }),
     In("跳过问卷 ⚠", {
@@ -6386,12 +6386,12 @@ function fc(t) {
         Pe(!1), He(!0), Ue(!1);
       }
     })
-  ), bi = e.createElement(
+  ), yi = e.createElement(
     "div",
     {
       // US-012: 面板挂 qm-actions 行容器（demo v5 参照系）；ref 供外部点击
       // 关闭判定（点面板内部不关闭）。width 固有宽 + maxWidth 视口-44px 防溢出。
-      ref: xa,
+      ref: ka,
       role: "dialog",
       "aria-label": "查看上下文",
       className: "qm-hdr-pop",
@@ -6430,30 +6430,30 @@ function fc(t) {
     e.createElement("div", {
       style: { marginTop: 8, fontSize: 11, color: "var(--app-text-tertiary, inherit)" }
     }, "来自本次问卷创建时的会话快照 · 仅本会话可见")
-  ), yi = e.createElement(
+  ), xi = e.createElement(
     "div",
     {
       // US-012: 面板挂 qm-actions 行容器（demo v5 参照系）；ref 供外部点击
       // 关闭判定。width 248px（内容 240+padding 8）+ maxWidth 视口-44px，不溢出。
-      ref: ka,
+      ref: va,
       role: "dialog",
       "aria-label": "选择模板",
       className: "qm-hdr-pop",
       style: { ...Tn, padding: 4, width: "248px", maxWidth: "calc(100vw - 44px)" }
     },
     e.createElement("div", { style: zn }),
-    pc({
+    mc({
       R: e,
-      templates: Ea,
+      templates: Sa,
       value: Xe,
       onSelect: (c) => {
-        Mr(c), Ye(!1);
+        Lr(c), Ye(!1);
       },
       onManage: () => {
-        Ye(!1), Or(!0);
+        Ye(!1), $r(!0);
       }
     })
-  ), xi = e.createElement(
+  ), ki = e.createElement(
     "div",
     {
       role: "dialog",
@@ -6507,11 +6507,11 @@ function fc(t) {
           fontWeight: 500
         },
         onClick: () => {
-          He(!1), ni();
+          He(!1), ai();
         }
       }, "确定")
     )
-  ), ki = e.createElement(
+  ), vi = e.createElement(
     "div",
     {
       key: "qm-hdr-pop",
@@ -6524,18 +6524,18 @@ function fc(t) {
         flex: "none"
       }
     },
-    as("更多操作", un, () => {
+    rs("更多操作", un, () => {
       Pe((c) => !c), xt(!1), vt(!1), Ye(!1), He(!1), Ue(!1);
-    }, ui, { text: !0 }),
-    as("查看上下文", fn, () => {
+    }, fi, { text: !0 }),
+    rs("查看上下文", fn, () => {
       xt((c) => !c), Pe(!1), vt(!1), Ye(!1), He(!1), Ue(!1);
-    }, fi),
-    un ? hi : null,
+    }, gi),
+    un ? bi : null,
     // US-012: 上下文气泡与模板选择面板（宽面板）不再挂本触发器小容器，
     // 改挂 qm-actions 行容器直下（见 qm-actions children 末尾）——移动端
     // 防错位/溢出（demo v5 参照系）。更多菜单/跳过确认气泡仍挂本容器。
-    Ca ? xi : null
-  ), ss = {
+    Ta ? ki : null
+  ), os = {
     ...Nn,
     minWidth: 0,
     height: 32,
@@ -6551,14 +6551,14 @@ function fc(t) {
     { style: Sn, className: "qm-card", "data-qm-card": "true", "data-qm-card-id": i },
     e.createElement(
       "div",
-      { style: Da, className: "qm-header" },
+      { style: Fa, className: "qm-header" },
       e.createElement(
         "div",
-        { style: Fa },
-        Va(e),
+        { style: Wa },
+        Xa(e),
         e.createElement("span", { style: _n, className: "qm-title" }, k),
         // 2026-11-26 子代理模式：来自子代理的问卷显示来源徽标（boss 定稿：增加）
-        vo === "subagent" ? e.createElement("span", {
+        wo === "subagent" ? e.createElement("span", {
           key: "qm-subagent-source",
           className: "qm-subagent-badge",
           "data-qm-subagent-badge": "true",
@@ -6587,19 +6587,19 @@ function fc(t) {
         // 与「更多」⋮ 之间隔开整排控件，避免容器误触（boss 反馈 2）。
         // 出现条件不变（题级 slowActive / stuck 故障兜底）；点击走二次确认
         // → 基线 rescue（converge 收尾 + toast，语义与 334ad7b 逐字一致）。
-        Ga || zt && !x ? vn(Dr, "qm-release-lock") : null,
-        cc({
+        Ja || zt && !x ? vn(Fr, "qm-release-lock") : null,
+        dc({
           R: e,
-          providers: Eo,
-          modelId: zr,
+          providers: So,
+          modelId: Ir,
           disabled: m || F,
           // 服务端标记：此值来自「跟随当前对话模型」
-          open: No,
-          onOpenChange: Co,
-          tab: To,
-          onTabChange: zo,
+          open: Co,
+          onOpenChange: To,
+          tab: zo,
+          onTabChange: Io,
           onChange: (c) => {
-            kn({ modelId: c }), Ko(c).then((p) => {
+            kn({ modelId: c }), Ho(c).then((p) => {
               if (p) {
                 const h = Ve.current;
                 delete Qe.current[h], delete We.current[h], Ve.current === h && yt(null), wt((u) => u + 1);
@@ -6610,39 +6610,39 @@ function fc(t) {
         // US-003: 常驻「默认模板」胶囊已从 header 移除；模板选择收进「更多」
         // 菜单的「选择模板」弹层（TemplatePickList）。选择逻辑（selectTemplate）
         // 与管理入口（TemplateManager）原样保留，功能不丢失。
-        dc({
+        pc({
           R: e,
           mode: ne,
           disabled: m || F,
-          open: va,
+          open: wa,
           onOpenChange: (c) => {
             vt(c), c && (Pe(!1), xt(!1), Ye(!1), He(!1), Ue(!1));
           },
-          popRef: wa,
-          panelRef: qa,
+          popRef: qa,
+          panelRef: Ea,
           // US-012: 面板独立锚点（面板挂 qm-actions 行容器）
           onChange: (c) => {
             kn({ mode: c }), c === "ai" && (We.current = {}), c === "ai" || c === "recommend" ? (yn.current = {}, ot.current = {}, qt.current = !1, wt((p) => p + 1)) : Et();
           }
         }),
-        uc({
+        fc({
           R: e,
-          busy: Ir,
+          busy: Ar,
           result: mn,
-          error: _o,
+          error: No,
           mode: ne,
           disabled: m || F,
           open: $t,
-          onOpenChange: ha,
-          popRef: ba,
-          panelRef: ya,
+          onOpenChange: ba,
+          popRef: ya,
+          panelRef: xa,
           // US-013: 触发器/面板双 ref（外部点击关闭）
           onRun: () => {
-            Ia("manual");
+            Aa("manual");
           },
-          onRerun: Ho,
-          onApply: Jo,
-          onCancel: Uo,
+          onRerun: Uo,
+          onApply: Zo,
+          onCancel: Go,
           // The bubble footer carries the two analysis options (the user asked
           // for the context switch to live "in the button").  Passed inside the
           // props object — a direct function call has no positional children.
@@ -6656,7 +6656,7 @@ function fc(t) {
               },
               e.createElement("input", {
                 type: "checkbox",
-                checked: pa,
+                checked: ma,
                 onChange: (c) => kn({ withContext: !!c.target.checked })
               }),
               "携带上下文"
@@ -6670,7 +6670,7 @@ function fc(t) {
               },
               e.createElement("input", {
                 type: "checkbox",
-                checked: ua,
+                checked: fa,
                 onChange: (c) => kn({ parallel: !!c.target.checked })
               }),
               "并行分析"
@@ -6682,9 +6682,9 @@ function fc(t) {
           type: "button",
           key: "qm-auto",
           disabled: F,
-          onClick: Go,
+          onClick: Jo,
           style: {
-            ...ss,
+            ...os,
             height: 24,
             padding: "0 10px",
             fontSize: 12,
@@ -6698,20 +6698,20 @@ function fc(t) {
         }, Be ? "▶ 继续" : "⏸ 停止") : null,
         // US-001: 「更多」(⋮) 与「查看上下文」(ⓘ) 两个 icon 微按钮 + 弹出层，
         // 纯增量插在现有控件之后、进度 pill 之前（demo v5 形态）。
-        ki,
+        vi,
         // US-012: 宽弹出层（上下文气泡/模板选择面板）上移到 qm-actions 行容器
         // 直下——移动端 qm-actions 换行后触发器小容器横向位置不定，挂行容器
         // right:0 对齐整行右缘（≈卡片右缘），修复错位/溢出/被裁（demo v5 口径）。
         // 模式下拉面板由 ModeSwitch 返回数组同步上移；互斥与外部点击关闭逻辑不变。
-        fn ? bi : null,
-        _a ? yi : null,
+        fn ? yi : null,
+        Na ? xi : null,
         // #1 the progress counter now lives in the SAME flex row, so it can no
         // longer crowd the controls; #2 the permanent completion chip is gone
         // (replaced by the one-shot toast in runAnalysis).
-        e.createElement("span", { style: Wa, key: "qm-step" }, mi)
+        e.createElement("span", { style: Ka, key: "qm-step" }, ui)
       )
     ),
-    e.createElement("div", { style: Hr }, Cn),
+    e.createElement("div", { style: Ur }, Cn),
     // 阶段 1（2026-11-07）：删除「只读视图」横幅。
     //
     // 它属于旧的前端互斥方案（租约）：抢不到租约的标签页被降级成只读。
@@ -6719,19 +6719,19 @@ function fc(t) {
     // 所以「只读」这个中间态不存在了 —— 留着它反而会让用户以为不能操作。
     // Template library manager (REQ-003/005): a global overlay panel.  Rendered
     // from the card so its open/draft state lives in the parent (hook-free).
-    mc({
+    uc({
       R: e,
-      open: Ao,
-      templates: Ea,
+      open: Oo,
+      templates: Sa,
       value: Xe,
-      edit: Oo,
-      onEditChange: Na,
+      edit: $o,
+      onEditChange: Ca,
       onClose: () => {
-        Or(!1), Na(null);
+        $r(!1), Ca(null);
       },
-      onSelect: (c) => Mr(c),
-      onSave: Fo,
-      onDelete: Wo
+      onSelect: (c) => Lr(c),
+      onSave: Wo,
+      onDelete: Ko
     }),
     // ── escape hatch: a survey blocks the whole chat while it is open ──
     // Shown after STUCK_AFTER_MS regardless of whether the card is healthy:
@@ -6750,7 +6750,7 @@ function fc(t) {
     // 计时可依赖，必须保留唯一逃生口——这不是计时提示，而是故障提示。
     //
     // 秒数仍全部去掉（六次裁定 q2）：原横幅每次渲染用 Date.now() 现算，重挂会跳数。
-    (Ga || zt && !x) && !m ? e.createElement(
+    (Ja || zt && !x) && !m ? e.createElement(
       "div",
       {
         className: "qm-block-banner",
@@ -6782,7 +6782,7 @@ function fc(t) {
         // 阈值必须来自生效配置：这里原先把 60 写死在文案里，
         // 用户把「题级计时提示」改成 5 秒后，提示仍说「已超过 60s」
         // ——文案与真实判据不符，等于对用户说谎。
-        (Ga ? "⚠️ 本题已超过 " + Xo + "s，可直接跳过或继续作答，" : "⚠️ 无法取得本次问卷的会话句柄，") + "阻塞期间发新消息会报「A task is already running」；若你不想继续作答，点右上角 🔒 释放阻塞。"
+        (Ja ? "⚠️ 本题已超过 " + Yo + "s，可直接跳过或继续作答，" : "⚠️ 无法取得本次问卷的会话句柄，") + "阻塞期间发新消息会报「A task is already running」；若你不想继续作答，点右上角 🔒 释放阻塞。"
       )
     ) : null,
     // Persistent gate-rejection banner (red).  Doubles as proof-of-bundle:
@@ -6805,15 +6805,15 @@ function fc(t) {
       "data-qm-gate": "true",
       // Forensic bundle tag — invisible to the user, still queryable so a
       // "the gate didn't fire" report can be told apart from a stale bundle.
-      "data-qm-bundle": fs
+      "data-qm-bundle": gs
     }, at) : null,
     e.createElement(
       "div",
-      { style: Ha, className: "qm-footer" },
+      { style: Ua, className: "qm-footer" },
       e.createElement("button", {
         type: "button",
         disabled: _ === 0 || F,
-        style: { ...ss, marginRight: "auto", opacity: _ === 0 ? 0.5 : 1 },
+        style: { ...os, marginRight: "auto", opacity: _ === 0 ? 0.5 : 1 },
         onClick: () => $((c) => c - 1)
       }, "上一步"),
       // US-004: 底部操作行只保留导航/提交语义按钮。跳过类动作（跳过本题 /
@@ -6824,16 +6824,16 @@ function fc(t) {
       e.createElement("button", {
         type: "button",
         disabled: F,
-        style: ri,
-        onClick: ti
+        style: si,
+        onClick: ni
       }, Me ? "提交" : "下一步")
     ),
     // US-010: 🔒 二次确认气泡统一挂卡片根（四处 🔒 共用一个气泡实例）。
     wn
   );
 }
-const Ss = 12;
-let _s = 0;
+const _s = 12;
+let Ns = 0;
 const l = {
   visible: !1,
   tab: "answer",
@@ -6924,7 +6924,7 @@ async function et(t, e) {
     return l.libs.msg = "请求失败：" + (n && n.message ? n.message : String(n)), l.libs.msgKind = "error", w(), null;
   }
 }
-function Yn(t, e) {
+function Rn(t, e) {
   const n = String(t && t.name || "").trim();
   return n ? (t && (t.nameErr = ""), n) : (t && (t.nameErr = "请填写" + e + "名称"), w(), null);
 }
@@ -6949,7 +6949,7 @@ async function Mn(t, e, n) {
     a.busy = !1;
   }
 }
-async function Kn(t) {
+async function Hn(t) {
   if (!(!t && l.cfgBackup.loaded || l.cfgBackup.busy)) {
     l.cfgBackup.busy = !0;
     try {
@@ -6965,7 +6965,7 @@ async function Kn(t) {
     }
   }
 }
-function gc(t) {
+function hc(t) {
   const e = l.cfgBackup, n = [], a = "配置保存在插件安装目录之外：" + (e.dataDir || "读取中…") + "。商店更新插件不会清除这里的配置。";
   return n.push(t.createElement("div", {
     key: "note",
@@ -7048,7 +7048,7 @@ function gc(t) {
                 d ? "DELETE" : "POST",
                 { name: s }
               );
-              i && Le(d ? "已删除备份：" + s : "已恢复 " + (i.restored || []).length + " 个配置文件", "ok"), e.confirmName = "", e.confirmKind = "", await Kn(!0);
+              i && Le(d ? "已删除备份：" + s : "已恢复 " + (i.restored || []).length + " 个配置文件", "ok"), e.confirmName = "", e.confirmKind = "", await Hn(!0);
             })();
           }
         }, e.confirmKind === "delete" ? "确认删除" : "确认恢复"),
@@ -7079,7 +7079,7 @@ function gc(t) {
       onClick: () => {
         (async () => {
           const r = "手动备份 " + (/* @__PURE__ */ new Date()).toLocaleString(), o = await Mn("/backup", "POST", { label: r });
-          o && Le("备份已创建：" + o.name, "ok"), await Kn(!0);
+          o && Le("备份已创建：" + o.name, "ok"), await Hn(!0);
         })();
       }
     }, "＋ 立即备份"),
@@ -7131,7 +7131,7 @@ function gc(t) {
               return;
             }
             const d = await Mn("/import", "POST", { payload: s });
-            d && Le("导入成功，已恢复 " + (d.restored || []).length + " 个配置文件", "ok"), await Kn(!0);
+            d && Le("导入成功，已恢复 " + (d.restored || []).length + " 个配置文件", "ok"), await Hn(!0);
           })();
         }
       })
@@ -7148,7 +7148,7 @@ async function tt() {
   const e = t.libraries || t;
   return l.libs.paramSets = Array.isArray(e.param_sets) ? e.param_sets : [], l.libs.notifyProfiles = Array.isArray(e.notify_profiles) ? e.notify_profiles : [], l.libs.schedules = Array.isArray(e.schedules) ? e.schedules : [], t.active_id !== void 0 ? l.libs.activeId = t.active_id || null : t.schedule !== void 0 && (l.libs.activeId = t.schedule && t.schedule.id || null), l.libs.pauses = t.pauses && typeof t.pauses == "object" ? t.pauses : {}, w(), !0;
 }
-async function hc(t) {
+async function bc(t) {
   l.libs.busy = !0, w();
   const e = await et(
     "/question-modal/param-sets",
@@ -7156,12 +7156,12 @@ async function hc(t) {
   );
   return l.libs.busy = !1, e ? (await tt(), !0) : !1;
 }
-async function bc(t, e) {
+async function yc(t, e) {
   l.libs.busy = !0, w();
   const n = "?id=" + encodeURIComponent(t), a = await et("/question-modal/param-sets" + n, { method: "DELETE" });
   return l.libs.busy = !1, a ? (l.libs.msg = a.cleared_in && a.cleared_in.length ? "已删除，同时清空了 " + a.cleared_in.length + " 条策略对该参数组的引用" : "", await tt(), !0) : !1;
 }
-async function Ns(t) {
+async function Cs(t) {
   l.libs.busy = !0, w();
   const e = await et(
     "/question-modal/notify-profiles",
@@ -7169,12 +7169,12 @@ async function Ns(t) {
   );
   return l.libs.busy = !1, e ? (await tt(), !0) : !1;
 }
-async function yc(t, e) {
+async function xc(t, e) {
   l.libs.busy = !0, w();
   const n = "?id=" + encodeURIComponent(t), a = await et("/question-modal/notify-profiles" + n, { method: "DELETE" });
   return l.libs.busy = !1, a ? (l.libs.msg = a.cleared_in && a.cleared_in.length ? "已删除，同时清空了 " + a.cleared_in.length + " 条策略对该通知配置的引用" : "", await tt(), !0) : !1;
 }
-async function Cs(t) {
+async function Ts(t) {
   l.libs.busy = !0, w();
   const e = await et(
     "/question-modal/schedules",
@@ -7182,7 +7182,7 @@ async function Cs(t) {
   );
   return l.libs.busy = !1, e ? (l.schedEdit = "", l.schedDraft = null, await tt(), !0) : !1;
 }
-async function xc(t) {
+async function kc(t) {
   l.libs.busy = !0, w();
   const e = await et(
     "/question-modal/schedules?id=" + encodeURIComponent(t),
@@ -7190,7 +7190,7 @@ async function xc(t) {
   );
   return l.libs.busy = !1, e ? (await tt(), !0) : !1;
 }
-async function kc(t, e) {
+async function vc(t, e) {
   l.libs.busy = !0, w();
   const n = Number(Ze("schedule_pause_min", 5, "global")) || 5, a = await et("/question-modal/schedules/pause", {
     method: "POST",
@@ -7198,10 +7198,10 @@ async function kc(t, e) {
   });
   return l.libs.busy = !1, a ? (await tt(), !0) : !1;
 }
-function ra(t, e, n) {
+function sa(t, e, n) {
   l.delConfirm = { kind: t, id: e, name: n }, w();
 }
-async function vc() {
+async function wc() {
   const t = l.delConfirm;
   if (l.delConfirm = null, !t) {
     w();
@@ -7209,16 +7209,16 @@ async function vc() {
   }
   const e = t.id;
   if (t.kind === "ts")
-    await xc(e);
+    await kc(e);
   else if (t.kind === "ps") {
     const n = l.libs.paramSets.filter((o) => String(o.id) === e)[0], a = (n && n.used_by || []).length;
-    !await bc(e) && a && (l.libs.msg += "（如需强制删除，请先在时间策略里解除引用）");
+    !await yc(e) && a && (l.libs.msg += "（如需强制删除，请先在时间策略里解除引用）");
   } else if (t.kind === "np") {
     const n = l.libs.notifyProfiles.filter((o) => String(o.id) === e)[0], a = (n && n.used_by || []).length;
-    !await yc(e) && a && (l.libs.msg += "（如需强制删除，请先在时间策略里解除引用）");
+    !await xc(e) && a && (l.libs.msg += "（如需强制删除，请先在时间策略里解除引用）");
   } else if (t.kind === "tpl") {
-    const n = await Ys(e);
-    n && n.ok === !1 ? l.saveMsg = String(n.error || n.detail || "删除失败（内置模板不可删除）") : (l.saveMsg = "模板已删除", mo());
+    const n = await Rs(e);
+    n && n.ok === !1 ? l.saveMsg = String(n.error || n.detail || "删除失败（内置模板不可删除）") : (l.saveMsg = "模板已删除", uo());
   }
   w();
 }
@@ -7236,7 +7236,7 @@ function Ze(t, e, n) {
   }
   return a && t in a && l.cfg && l.cfg.has_session === !0 ? a[t] : (a && t in a && !(l.cfg && l.cfg.has_session), e);
 }
-function sr(t) {
+function or(t) {
   const e = l.cfg && l.cfg.config;
   if (!e) return !1;
   const n = e.__sources__, a = e[t];
@@ -7264,17 +7264,17 @@ function fe(t, e) {
   }
   n === e ? delete l.draft[t] : l.draft[t] = e, l.saveMsg = "", w();
 }
-function Ts() {
+function zs() {
   return Object.keys(l.draft).length;
 }
-async function Nr() {
+async function Cr() {
   try {
     const t = await fetch(M("/question-modal/prefs"), { headers: L() });
     if (!t.ok) return;
     const e = await t.json(), n = e && e.prefs || {};
     l.globalCfg = n && typeof n == "object" ? n : {};
     try {
-      Wc(l.globalCfg);
+      Kc(l.globalCfg);
     } catch {
     }
     try {
@@ -7284,7 +7284,7 @@ async function Nr() {
   } catch {
   }
 }
-async function wc() {
+async function qc() {
   try {
     const t = await fetch(M("/question-modal/notify/channels"), {
       headers: L()
@@ -7299,7 +7299,7 @@ async function wc() {
   } catch {
   }
 }
-async function qc(t) {
+async function Ec(t) {
   if (!(!t || t === "off"))
     try {
       const e = await fetch(
@@ -7319,7 +7319,7 @@ async function qc(t) {
     } catch {
     }
 }
-async function co() {
+async function po() {
   if (l.saving) return;
   const t = Object.keys(l.draft), e = l.scope === "session", n = {};
   if (t.forEach((a) => {
@@ -7348,7 +7348,7 @@ async function co() {
       l.saveMsg = "部分设置未生效 —— " + f, w();
       return;
     }
-    l.saving = !1, l.draft = {}, Vs();
+    l.saving = !1, l.draft = {}, Xs();
     const i = Array.isArray(s && s.conflicts) ? s.conflicts : [];
     if (l.conflictNote = "", i.length) {
       const f = (b) => {
@@ -7369,7 +7369,7 @@ async function co() {
       f && typeof f == "object" && (l.keyTs = Object.assign({}, l.keyTs, f));
     } catch {
     }
-    e || Nr(), l.saveMsg = "已保存", rn(
+    e || Cr(), l.saveMsg = "已保存", rn(
       l.chatId,
       !0,
       l.sessionId,
@@ -7390,14 +7390,14 @@ async function co() {
   } catch {
   }
 }
-function po() {
+function mo() {
   l.draft = {}, l.saveMsg = "";
 }
-function Ec() {
+function Sc() {
   l.schedEdit = "", l.schedDraft = null, ye = null, ue = null, l.tplEdit = null, l.delConfirm = null;
 }
-function mo() {
-  Er().then((t) => {
+function uo() {
+  Sr().then((t) => {
     l.templates = (t && t.items || []).filter((e) => e && e.id), l.templateOptions = l.templates.map((e) => e.id);
     try {
       w();
@@ -7406,7 +7406,7 @@ function mo() {
   }).catch(() => {
   });
 }
-function Sc() {
+function _c() {
   l.tplEdit = {
     id: "",
     name: "",
@@ -7414,7 +7414,7 @@ function Sc() {
     user_prompt: ""
   }, l.saveMsg = "", w();
 }
-function _c(t) {
+function Nc(t) {
   const e = l.templates.filter((n) => n.id === t)[0];
   e && (l.tplEdit = {
     id: String(e.id),
@@ -7423,17 +7423,17 @@ function _c(t) {
     user_prompt: String(e.user || e.user_prompt || "")
   }, l.saveMsg = "", w());
 }
-function zs(t, e) {
+function Is(t, e) {
   try {
     window.__qmDbg = (window.__qmDbg || []).concat([t + "=" + String(e).slice(0, 12)]);
   } catch {
   }
   l.tplEdit && (l.tplEdit[t] = e, w());
 }
-function Nc() {
+function Cc() {
   l.tplEdit = null, w();
 }
-async function Cc() {
+async function Tc() {
   const t = l.tplEdit;
   if (!t || l.tplBusy) return;
   try {
@@ -7455,40 +7455,40 @@ async function Cc() {
     name: e,
     system: t.system_prompt,
     user: t.user_prompt
-  }, a = await Xs(n);
+  }, a = await Ys(n);
   if (l.tplBusy = !1, a && a.ok === !1) {
     l.saveMsg = String(a.error || a.detail || "保存失败"), w();
     return;
   }
-  l.tplEdit = null, l.saveMsg = t.id ? "模板「" + e + "」已更新" : "模板「" + e + "」已创建", mo(), w();
+  l.tplEdit = null, l.saveMsg = t.id ? "模板「" + e + "」已更新" : "模板「" + e + "」已创建", uo(), w();
 }
-function Tc(t) {
+function zc(t) {
   const e = l.templates.filter((n) => n.id === t)[0];
-  ra("tpl", t, String(e && e.name || t));
+  sa("tpl", t, String(e && e.name || t));
 }
-function zc() {
-  l.visible = !0, l.chatId = "", l.sessionId = ln(), l.cfg = null, l.cfgError = "", Ac(), l.agentId = ea || (() => {
+function Ic() {
+  l.visible = !0, l.chatId = "", l.sessionId = ln(), l.cfg = null, l.cfgError = "", Oc(), l.agentId = ta || (() => {
     try {
       return ze().getSelectedAgentId ? ze().getSelectedAgentId() : "";
     } catch {
       return "";
     }
-  })(), Vs();
-  const t = ++_s;
-  l.scopeChoice = "", l.tab = "", l.scope = "global", l.draft = {}, l.saveMsg = "", l.conflictNote = "", w(), uo(() => {
-    t === _s && (l.scopeChoice = "global", l.tab = "schedule", l.scope = "global", l.draft = {}, l.saveMsg = "", l.keyTs = Object.assign(
+  })(), Xs();
+  const t = ++Ns;
+  l.scopeChoice = "", l.tab = "", l.scope = "global", l.draft = {}, l.saveMsg = "", l.conflictNote = "", w(), fo(() => {
+    t === Ns && (l.scopeChoice = "global", l.tab = "schedule", l.scope = "global", l.draft = {}, l.saveMsg = "", l.keyTs = Object.assign(
       {},
       l.cfg && l.cfg.keyTs || {}
-    ), l.conflictNote = "", w(), Nr(), wc().then(() => {
+    ), l.conflictNote = "", w(), Cr(), qc().then(() => {
       const e = String(l.notifyCurrent || "off");
-      e && e !== "off" && qc(e);
+      e && e !== "off" && Ec(e);
     }));
   });
 }
-let or = !1;
-async function Ic() {
-  if (!or) {
-    or = !0;
+let ir = !1;
+async function Ac() {
+  if (!ir) {
+    ir = !0;
     try {
       const t = await rn(
         "",
@@ -7500,7 +7500,7 @@ async function Ic() {
     } catch {
       l.stale.threshold = null;
     } finally {
-      or = !1;
+      ir = !1;
       try {
         w();
       } catch {
@@ -7509,8 +7509,8 @@ async function Ic() {
   }
 }
 let Ln = !1;
-function Ac() {
-  Ln || (Ln = !0, Promise.all([Rs(), Er()]).then((t) => {
+function Oc() {
+  Ln || (Ln = !0, Promise.all([eo(), Sr()]).then((t) => {
     Ln = !1;
     const e = t[0] || [], n = t[1] || {};
     l.providerGroups = e.map((a) => {
@@ -7532,28 +7532,28 @@ function Ac() {
     Ln = !1;
   }));
 }
-function Oc(t) {
+function $c(t) {
   const e = String(t || ""), n = e.indexOf(":");
   return n <= 0 ? { provider: "", model: e } : { provider: e.slice(0, n), model: e.slice(n + 1) };
 }
-let ir = !1, jn = "";
-const lr = [];
-function uo(t) {
+let lr = !1, jn = "";
+const cr = [];
+function fo(t) {
   const e = l.chatId, n = (e || "") + "|" + (l.sessionId || "");
-  if (ir && jn === n) {
-    t && lr.push(t);
+  if (lr && jn === n) {
+    t && cr.push(t);
     return;
   }
-  ir = !0, jn = n;
+  lr = !0, jn = n;
   const a = () => {
-    jn === n && (ir = !1, jn = "");
-    const r = lr.splice(0);
+    jn === n && (lr = !1, jn = "");
+    const r = cr.splice(0);
     try {
       r.forEach((o) => o());
     } catch {
     }
   };
-  t && lr.push(t), rn(
+  t && cr.push(t), rn(
     e,
     !0,
     l.sessionId,
@@ -7591,7 +7591,7 @@ function uo(t) {
   });
 }
 let Xt = null;
-function $c() {
+function Pc() {
   if (!(l.visible && Object.keys(l.libs.pauses || {}).length > 0)) {
     if (Xt) {
       const n = typeof window < "u" && window.clearInterval ? window : typeof globalThis < "u" ? globalThis : null;
@@ -7611,7 +7611,7 @@ function $c() {
 }
 function w() {
   const t = ze().React;
-  $c();
+  Pc();
   const e = ze().ReactDOM;
   if (t) {
     if (!e || typeof e.render != "function") {
@@ -7631,19 +7631,19 @@ function w() {
       }
       return;
     }
-    Qt || (Qt = document.createElement("div"), Qt.id = "qm-settings-root", document.body.appendChild(Qt)), e.render(t.createElement(ad, {
+    Qt || (Qt = document.createElement("div"), Qt.id = "qm-settings-root", document.body.appendChild(Qt)), e.render(t.createElement(rd, {
       R: t,
       open: l.visible,
       onClose: () => {
-        if (Ts() > 0) {
+        if (zs() > 0) {
           if (!(typeof window < "u" && typeof window.confirm == "function" ? window.confirm("有未保存的修改，确定关闭并丢弃吗？") : !1)) return;
-          po();
+          mo();
         }
-        l.visible = !1, l.saveMsg = "", Ec(), Le("", "info"), w();
+        l.visible = !1, l.saveMsg = "", Sc(), Le("", "info"), w();
       },
       tab: l.tab,
       onTabChange: (n) => {
-        l.tab = n, (n === "session" || n === "default") && (l.scopeChoice = n), l.scope = fo(n) ? "session" : "global", l.saveMsg = "", l.draft = {}, w(), uo(), (n === "global" || n === "default") && Nr(), n === "stale" && Ic();
+        l.tab = n, (n === "session" || n === "default") && (l.scopeChoice = n), l.scope = go(n) ? "session" : "global", l.saveMsg = "", l.draft = {}, w(), fo(), (n === "global" || n === "default") && Cr(), n === "stale" && Ac();
       },
       scope: l.scope,
       scopeChoice: l.scopeChoice,
@@ -7651,7 +7651,7 @@ function w() {
       cfg: l.cfg,
       cfgError: l.cfgError,
       chatId: l.chatId,
-      dirtyCount: Ts(),
+      dirtyCount: zs(),
       saving: l.saving,
       saveMsg: l.saveMsg,
       conflictNote: l.conflictNote,
@@ -7667,7 +7667,7 @@ function w() {
     }), Qt);
   }
 }
-function Pc(t) {
+function Bc(t) {
   const { R: e, onOpen: n } = t, a = Re(), r = a && a.Button, o = "问卷设置", s = { fontSize: 12, padding: "2px 6px", height: 28 }, d = { title: o, "aria-label": o }, i = {
     width: 16,
     height: 16,
@@ -7719,7 +7719,7 @@ function Pc(t) {
     o
   );
 }
-const cr = [
+const dr = [
   // 2026-11-23 架构重构（boss 裁定）：「会话模式 / 默认模式」两个页签合并。
   //
   // boss 原话：「不再采用会话模式或者默认模式，全部采用统一的配置，所有的
@@ -7738,7 +7738,7 @@ const cr = [
   { key: "schedule", label: "时间策略", hint: "" },
   { key: "run", label: "运行参数", hint: "" },
   { key: "stale", label: "问卷清理", hint: "" }
-], Bc = [
+], Mc = [
   // 2026-11-26 boss：子代理并入默认参数，不再单列页签；label 精简省位
   { key: "default", label: "默认" },
   { key: "param-sets", label: "问卷参数" },
@@ -7748,28 +7748,28 @@ const cr = [
   { key: "prompt", label: "提示词" },
   // 2026-11-25 boss 需求 2：配置备份/恢复入口（外置目录，更新不丢）
   { key: "backup", label: "备份恢复" }
-], Mc = {
+], Lc = {
   model: "behavior",
   // 2026-11-26：子代理页签已并入默认参数，残留旧值归一回 default（防升级后空白）
   subagent: "default",
   // 旧 label 值（若历史草稿里存的是中文）同样归一
   问卷参数组: "param-sets"
-}, fo = (t) => t === "session";
-function Lc(t, e, n) {
+}, go = (t) => t === "session";
+function jc(t, e, n) {
   return n !== "readonly" ? null : t.createElement("span", {
     className: "qm-set-scopetag qm-set-scopero",
     key: e,
     title: "只读信息"
   }, "只读");
 }
-function jc(t, e) {
+function Dc(t, e) {
   return e === "readonly" ? !0 : t === "session" && e === "global";
 }
 function Nt(t, e, n, a, r, o, s, d, i) {
-  const f = o || "global", g = jc(s || "global", f), v = [
+  const f = o || "global", g = Dc(s || "global", f), v = [
     t.createElement("span", { className: "qm-set-rowtitle", key: "t" }, [
       t.createElement("span", { key: "tt" }, n),
-      Lc(t, "sc", f),
+      jc(t, "sc", f),
       g && f === "global" ? t.createElement("span", {
         className: "qm-set-lockhint",
         key: "lk",
@@ -7791,7 +7791,7 @@ function Nt(t, e, n, a, r, o, s, d, i) {
     "data-qm-rowblock": "0"
   }, b);
 }
-function Dc(t, e, n, a, r) {
+function Fc(t, e, n, a, r) {
   return t.createElement(
     "div",
     { className: "qm-set-seg", key: e },
@@ -7809,7 +7809,7 @@ function Dc(t, e, n, a, r) {
     ]))
   );
 }
-function Fc(t, e, n, a) {
+function Wc(t, e, n, a) {
   return t.createElement("div", {
     key: e,
     className: "qm-set-switch" + (n ? " qm-set-switch-on" : "") + (a ? "" : " qm-set-ctrldis"),
@@ -7849,8 +7849,8 @@ function Ct(t, e, n, a, r) {
     t.createElement("span", { key: "a", className: "qm-set-selectarrow" }, "▾")
   ]);
 }
-function go(t, e, n, a, r) {
-  const o = Oc(n), d = a.map((k) => k.id).indexOf(o.provider) >= 0 ? o.provider : "", i = d ? (a.filter((k) => k.id === d)[0] || { models: [] }).models : [], f = i.indexOf(o.model) >= 0 ? o.model : "", g = (k, y) => {
+function ho(t, e, n, a, r) {
+  const o = $c(n), d = a.map((k) => k.id).indexOf(o.provider) >= 0 ? o.provider : "", i = d ? (a.filter((k) => k.id === d)[0] || { models: [] }).models : [], f = i.indexOf(o.model) >= 0 ? o.model : "", g = (k, y) => {
     r && r(k ? k + ":" + y : "");
   }, v = t.createElement("select", {
     key: "p",
@@ -7909,7 +7909,7 @@ function Yt() {
   } catch {
   }
 }
-function Wc(t) {
+function Kc(t) {
   if (!t || typeof t != "object") return;
   const e = (r, o) => {
     if (r in l.draft) return String(l.draft[r]);
@@ -7924,23 +7924,23 @@ function Wc(t) {
     required: !!r.required
   }));
 }
-function Kc() {
+function Hc() {
   const t = [];
   return String(O.url || "").trim() || t.push("请求地址"), O.mode === "advanced" ? String(O.bodyTpl || "").trim() || t.push("body 模板") : O.params.forEach((e) => {
     e.required && !String(e.value || "").trim() && t.push(String(e.key || "").trim() || "未命名参数");
   }), t;
 }
-function Hc() {
+function Uc() {
   const t = {}, e = /* @__PURE__ */ new Set();
   return O.params.forEach((n, a) => {
     const r = String(n.key || "").trim();
     r && (t[r] !== void 0 ? (e.add(a), e.add(t[r])) : t[r] = a);
   }), e;
 }
-function Uc(t) {
+function Gc(t) {
   return /^[A-Za-z_][A-Za-z0-9_.\-]*$/.test(t);
 }
-function dr(t, e) {
+function pr(t, e) {
   let n = String(t || "");
   return ["title", "content", "count", "stamp", "token"].forEach((a) => {
     n = n.split("{{" + a + "}}").join(e[a] || "");
@@ -7953,7 +7953,7 @@ const Rt = {
   stamp: "来自智能体-2026-01-01 00:00:00",
   token: O.tokenSet || O.token ? "（已设置的 Token）" : "（未设置 Token）"
 };
-function ho(t) {
+function bo(t) {
   return [
     {
       id: t.ids.mode,
@@ -8012,7 +8012,7 @@ function ho(t) {
     }
   ];
 }
-const Gc = ho({
+const Jc = bo({
   ids: { mode: "s1", model: "s2", tpl: "s3", ctx: "s4", parallel: "s5" },
   readScope: "session",
   itemScope: { mode: "session", model: "session", tpl: "session", ctx: "session", parallel: "session" },
@@ -8020,7 +8020,7 @@ const Gc = ho({
   // 模型行说明是动态的（三态来源），这里放占位，渲染时由 renderSettingRow 覆盖
   modelNote: "",
   switchKeys: { ctx: "s4sw", parallel: "s5sw" }
-}), Is = ho({
+}), As = bo({
   ids: { mode: "a1", model: "b1", tpl: "b2", ctx: "b3", parallel: "b4" },
   readScope: "global",
   itemScope: { mode: "both", model: "both", tpl: "both", ctx: "both", parallel: "global" },
@@ -8030,14 +8030,14 @@ const Gc = ho({
   modelWide: !0,
   pairSwitches: !0
 });
-function Jc(t, e) {
+function Zc(t, e) {
   return Ze(t.cfgKey, e, t.readScope);
 }
-function pr(t, e, n) {
-  const a = Jc(e, e.cfgKey === "mode" ? "manual" : e.kind === "switch" ? !1 : "");
+function mr(t, e, n) {
+  const a = Zc(e, e.cfgKey === "mode" ? "manual" : e.kind === "switch" ? !1 : "");
   let r;
   if (e.kind === "seg")
-    r = Dc(
+    r = Fc(
       t,
       "g1",
       e.segItems || [],
@@ -8045,7 +8045,7 @@ function pr(t, e, n) {
       (s) => n.edit(e.cfgKey, n.modeByLabel[s] || "manual")
     );
   else if (e.kind === "model")
-    r = go(
+    r = ho(
       t,
       "sel2",
       String(a || ""),
@@ -8065,7 +8065,7 @@ function pr(t, e, n) {
     } else
       r = Ct(t, "sel3", "默认六步思维链");
   else
-    r = Fc(
+    r = Wc(
       t,
       e.switchKey || e.id + "sw",
       !!a,
@@ -8074,7 +8074,7 @@ function pr(t, e, n) {
   let o = e.note;
   return e.kind === "model" && e.readScope === "session" && (o = n.explicitEmptyModel ? "已显式设为空（本会话不指定模型）" : "自动读取当前对话模型；改动即自动切换"), e.kind === "select" && !n.tplChoices.length && (o = "模板库未加载，暂不可选"), Nt(t, e.id, e.label, r, o, e.itemScope, n.scope, e.wide);
 }
-function mr(t, e, n) {
+function ur(t, e, n) {
   const a = e.filter((o) => !o.hideWhenRecommend || n.currentMode !== "recommend"), r = [];
   for (let o = 0; o < a.length; o++) {
     const s = a[o], d = a[o + 1];
@@ -8083,23 +8083,23 @@ function mr(t, e, n) {
       className: "qm-set-rowpair",
       "data-qm-rowpair": "1"
     }, [
-      pr(t, s, n),
-      pr(t, d, n)
-    ])), o++) : r.push(pr(t, s, n));
+      mr(t, s, n),
+      mr(t, d, n)
+    ])), o++) : r.push(mr(t, s, n));
   }
   return r;
 }
-function Zc(t, e, n) {
+function Qc(t, e, n) {
   const a = String(e || ""), r = String(n || ""), o = !!a && !!r && a !== r && a > r, s = [t.createElement("span", { key: "t" }, a + " → " + r)];
   return o && s.push(t.createElement("span", { key: "nt", className: "nt" }, "次日")), t.createElement("span", { className: "qm-set-tstime" }, s);
 }
-function As(t, e, n) {
+function Os(t, e, n) {
   const a = String(e || "");
   if (!a) return n;
   const r = t.filter((o) => String(o && o.id) === a)[0];
   return r ? String(r.name || r.id || a) : a + "（已删除）";
 }
-function Qc(t, e) {
+function Vc(t, e) {
   const n = e || {}, a = {
     ai: "自动分析",
     recommend: "只用推荐",
@@ -8122,8 +8122,16 @@ function Qc(t, e) {
   ]);
   return r.push(o("with_context", "携带上下文")), r.push(o("parallel", "并行分析")), r;
 }
-function Os(t, e, n, a) {
-  const r = String(e.id || ""), o = !!a.activeId && a.activeId === r, s = a.pauses[r], d = !!s && s.remain > 0, i = d ? Math.max(0, Math.ceil((s.until * 1e3 - a.nowSec) / 1e3)) : 0, f = String(Math.floor(i / 60)).padStart(2, "0"), g = String(i % 60).padStart(2, "0"), v = "qm-set-tscard" + (o ? " qm-set-tshit" : "") + (d ? " qm-set-tspaused" : "") + (a.editing ? " qm-set-tsedit" : "");
+const Dn = {};
+function $s(t, e, n, a) {
+  const r = String(e.id || ""), o = !!a.activeId && a.activeId === r, s = a.pauses[r], d = !!s && s.remain > 0;
+  let i = 0;
+  if (d) {
+    const m = Dn[r];
+    !m || m.until !== s.until ? (Dn[r] = { until: s.until, remain: s.remain, seenAt: a.nowSec }, i = s.remain) : i = Math.max(0, m.remain - Math.floor((a.nowSec - m.seenAt) / 1e3)), i <= 0 && delete Dn[r];
+  } else
+    delete Dn[r];
+  const f = String(Math.floor(i / 60)).padStart(2, "0"), g = String(i % 60).padStart(2, "0"), v = "qm-set-tscard" + (o ? " qm-set-tshit" : "") + (d ? " qm-set-tspaused" : "") + (a.editing ? " qm-set-tsedit" : "");
   if (a.editing && a.draft) {
     const m = a.draft, N = (S, _) => {
       m[S] = _, w();
@@ -8247,7 +8255,7 @@ function Os(t, e, n, a) {
           "data-qm-ts-save": r,
           disabled: !!a.busy,
           onClick: () => {
-            const S = Yn(m, "时间策略");
+            const S = Rn(m, "时间策略");
             if (!S) return;
             const _ = {
               name: S,
@@ -8256,7 +8264,7 @@ function Os(t, e, n, a) {
               param_set_id: String(m.param_set_id || ""),
               notify_profile_id: String(m.notify_profile_id || "")
             };
-            m.id ? Cs(Object.assign({ id: String(m.id) }, _)) : Cs(_);
+            m.id ? Ts(Object.assign({ id: String(m.id) }, _)) : Ts(_);
           }
         }, a.busy ? "保存中…" : "完成")
       ])
@@ -8284,7 +8292,7 @@ function Os(t, e, n, a) {
       t.createElement(
         "span",
         { key: "t", style: { display: "contents" } },
-        Zc(t, e.start, e.end)
+        Qc(t, e.start, e.end)
       ),
       t.createElement("span", { key: "s", className: "qm-set-tssp" }),
       t.createElement("div", { key: "a", className: "qm-set-tsacts" }, [
@@ -8303,7 +8311,7 @@ function Os(t, e, n, a) {
           title: d ? "立即恢复这条策略" : "暂停当前生效策略（可在行为参数设置时长）",
           disabled: !!a.busy,
           onClick: () => {
-            kc(r, d);
+            vc(r, d);
           }
         }, d ? "▶ 恢复" : "⏸ 暂停") : null,
         t.createElement("button", {
@@ -8330,7 +8338,7 @@ function Os(t, e, n, a) {
           title: "删除这条策略",
           disabled: !!a.busy,
           onClick: () => {
-            ra("ts", r, String(e.name || "未命名策略"));
+            sa("ts", r, String(e.name || "未命名策略"));
           }
         }, "✕")
       ])
@@ -8341,7 +8349,7 @@ function Os(t, e, n, a) {
       t.createElement(
         "span",
         { key: "v1" },
-        As(a.paramSets, b, "未引用（不覆盖参数）")
+        Os(a.paramSets, b, "未引用（不覆盖参数）")
       ),
       t.createElement("span", { key: "s2", className: "sep" }, "|"),
       t.createElement("span", { key: "l2", className: "v" }, "通知"),
@@ -8349,17 +8357,17 @@ function Os(t, e, n, a) {
       t.createElement(
         "span",
         { key: "v2" },
-        As(a.notifyProfiles, k, "未引用（不覆盖通知）")
+        Os(a.notifyProfiles, k, "未引用（不覆盖通知）")
       )
     ]),
     y ? t.createElement(
       "div",
       { className: "qm-set-tschips", key: "chips" },
-      Qc(t, y.params)
+      Vc(t, y.params)
     ) : null
   ]);
 }
-function Vc(t) {
+function Xc(t) {
   const e = l.libs, n = [], a = e.schedules.filter(
     (r) => e.activeId && String(r.id) === String(e.activeId)
   )[0];
@@ -8415,7 +8423,7 @@ function Vc(t) {
       "如需按时间段自动切换（如夜间全自动、白天人工），添加一条即可。"
     ]));
   else {
-    const r = e.schedules.map((o, s) => Os(t, o, s, {
+    const r = e.schedules.map((o, s) => $s(t, o, s, {
       activeId: e.activeId,
       pauses: e.pauses || {},
       nowSec: Date.now(),
@@ -8425,7 +8433,7 @@ function Vc(t) {
       notifyProfiles: e.notifyProfiles,
       busy: e.busy
     }));
-    l.schedEdit === "__new__" && l.schedDraft && r.push(Os(t, {}, e.schedules.length, {
+    l.schedEdit === "__new__" && l.schedDraft && r.push($s(t, {}, e.schedules.length, {
       activeId: e.activeId,
       pauses: {},
       nowSec: Date.now(),
@@ -8457,7 +8465,7 @@ function Vc(t) {
   }, (e.schedules.length, "＋ 添加时间策略"))), n;
 }
 let ye = null, ue = null;
-function $s(t, e, n) {
+function Ps(t, e, n) {
   const a = [
     { v: "ai", l: "自动分析" },
     { v: "recommend", l: "只用推荐" },
@@ -8537,7 +8545,7 @@ function $s(t, e, n) {
       ]),
       t.createElement("div", { className: "qm-set-pitem full", key: "model" }, [
         t.createElement("label", { key: "l" }, "默认模型"),
-        t.createElement("div", { key: "c" }, go(
+        t.createElement("div", { key: "c" }, ho(
           t,
           "psmodel",
           String(e.model_id || ""),
@@ -8575,7 +8583,7 @@ function $s(t, e, n) {
         "data-qm-ps-save": e.id || "new",
         disabled: !!l.libs.busy,
         onClick: () => {
-          const i = Yn(ye, "参数组");
+          const i = Rn(ye, "参数组");
           if (!i) return;
           const f = {
             name: i,
@@ -8587,13 +8595,13 @@ function $s(t, e, n) {
               parallel: e.parallel
             }
           };
-          e.id && (f.id = e.id), (async () => await hc(f) && (ye = null, w()))();
+          e.id && (f.id = e.id), (async () => await bc(f) && (ye = null, w()))();
         }
       }, l.libs.busy ? "保存中…" : "保存")
     ])
   ]);
 }
-function Xc(t, e) {
+function Yc(t, e) {
   const n = l.libs, a = [];
   a.push(t.createElement("div", {
     className: "qm-set-schednote",
@@ -8623,7 +8631,7 @@ function Xc(t, e) {
   ])), n.paramSets.forEach((s, d) => {
     const i = String(s.id || ""), f = (s.used_by || []).map((k) => String(k.name || k.id));
     if (ye && r === i) {
-      o.push($s(t, ye, {
+      o.push(Ps(t, ye, {
         groups: e.groups,
         tplChoices: e.tplChoices,
         usedBy: f
@@ -8677,7 +8685,7 @@ function Xc(t, e) {
           disabled: !!n.busy,
           title: f.length ? "被策略引用，需先解除引用（或确认后强制删除）" : "删除该参数组",
           onClick: () => {
-            ra("ps", i, String(s.name || "未命名参数组"));
+            sa("ps", i, String(s.name || "未命名参数组"));
           }
         }, "✕")
       ]),
@@ -8712,7 +8720,7 @@ function Xc(t, e) {
         ])
       ])
     ]));
-  }), ye && r === "__new__" && o.push($s(t, ye, {
+  }), ye && r === "__new__" && o.push(Ps(t, ye, {
     groups: e.groups,
     tplChoices: e.tplChoices,
     usedBy: []
@@ -8735,7 +8743,7 @@ function Xc(t, e) {
     }
   }, "＋ 新建问卷参数组")), a;
 }
-function Yc(t) {
+function Rc(t) {
   const e = l.libs, n = [];
   n.push(t.createElement("div", {
     className: "qm-set-schednote",
@@ -8837,13 +8845,13 @@ function Yc(t) {
             "data-qm-np-save": i,
             disabled: !!e.busy,
             onClick: () => {
-              const m = Yn(b, "通知配置");
+              const m = Rn(b, "通知配置");
               if (!m) return;
               const N = {
                 name: m,
                 channels: { pc: b.pc || "off", bg: b.bg || "off" }
               };
-              b.id && (N.id = b.id), (async () => await Ns(N) && (ue = null, w()))();
+              b.id && (N.id = b.id), (async () => await Cs(N) && (ue = null, w()))();
             }
           }, e.busy ? "保存中…" : "保存")
         ])
@@ -8892,7 +8900,7 @@ function Yc(t) {
           "data-qm-np-del": i,
           disabled: !!e.busy,
           onClick: () => {
-            ra("np", i, String(s.name || "未命名通知配置"));
+            sa("np", i, String(s.name || "未命名通知配置"));
           }
         }, "✕")
       ]),
@@ -8979,13 +8987,13 @@ function Yc(t) {
           "data-qm-np-save": "new",
           disabled: !!e.busy,
           onClick: () => {
-            const f = Yn(s, "通知配置");
+            const f = Rn(s, "通知配置");
             if (!f) return;
             const g = {
               name: f,
               channels: { pc: s.pc || "off", bg: s.bg || "off" }
             };
-            (async () => await Ns(g) && (ue = null, w()))();
+            (async () => await Cs(g) && (ue = null, w()))();
           }
         }, e.busy ? "保存中…" : "保存")
       ])
@@ -9002,7 +9010,7 @@ function Yc(t) {
     }
   }, "＋ 新建通知配置")), n;
 }
-function Rc(t, e, n, a) {
+function ed(t, e, n, a) {
   return t.createElement("div", {
     className: "qm-set-schednote",
     key: "note-" + e,
@@ -9012,9 +9020,9 @@ function Rc(t, e, n, a) {
     t.createElement("div", { key: "d", className: "qm-set-schednotedesc" }, a)
   ]);
 }
-function ed(t, e) {
+function td(t, e) {
   const n = [];
-  n.push(Rc(
+  n.push(ed(
     t,
     "behavior",
     "这些是全局行为参数，不随时段变化",
@@ -9121,8 +9129,8 @@ function ed(t, e) {
     e
   )), n;
 }
-function td(t, e, n) {
-  const a = [], r = Kc(), o = Hc(), s = (x, S, _, $) => t.createElement("div", { className: "qm-set-schedfield", key: x }, [
+function nd(t, e, n) {
+  const a = [], r = Hc(), o = Uc(), s = (x, S, _, $) => t.createElement("div", { className: "qm-set-schedfield", key: x }, [
     t.createElement(
       "span",
       { className: "qm-set-schedfieldlabel", key: "l" },
@@ -9152,7 +9160,7 @@ function td(t, e, n) {
       "另有 {{count}} 题数、{{stamp}} 时间戳、{{token}} 可在参数值中引用。"
     )
   ]), f = O.params.map((x, S) => {
-    const _ = !!String(x.key || "").trim() && (!Uc(x.key) || o.has(S)), $ = x.required && !String(x.value || "").trim();
+    const _ = !!String(x.key || "").trim() && (!Gc(x.key) || o.has(S)), $ = x.required && !String(x.value || "").trim();
     return t.createElement("div", {
       key: "prow-" + S,
       className: "qm-apiparamrow" + ($ ? " miss" : ""),
@@ -9231,12 +9239,12 @@ function td(t, e, n) {
         O.params.push({ key: "", value: "", required: !1 }), Yt(), w();
       }
     }, "+ 新增参数行")
-  ]), v = String(O.url || "").trim(), b = v ? dr(v, Object.fromEntries(
+  ]), v = String(O.url || "").trim(), b = v ? pr(v, Object.fromEntries(
     Object.entries(Rt).map(([x, S]) => [x, encodeURIComponent(String(S))])
   )) : "（未填请求地址）", k = /\{\{\s*(title|content|count|stamp|token)\s*\}\}/.test(v);
   let y = "";
   if (O.mode === "advanced")
-    y = dr(String(O.bodyTpl || ""), Rt) || "（高级模式未填写 body 模板）";
+    y = pr(String(O.bodyTpl || ""), Rt) || "（高级模式未填写 body 模板）";
   else {
     const x = {
       title: Rt.title,
@@ -9244,7 +9252,7 @@ function td(t, e, n) {
     };
     O.params.forEach((S) => {
       const _ = String(S.key || "").trim();
-      _ && (x[_] = dr(String(S.value || ""), Rt));
+      _ && (x[_] = pr(String(S.value || ""), Rt));
     }), y = JSON.stringify(x, null, 2);
   }
   const m = t.createElement("div", { key: "preview" }, [
@@ -9305,7 +9313,7 @@ function td(t, e, n) {
         onClick: () => {
           T && (mt = { ok: !0, text: "正在发送…" }, w(), (async () => {
             try {
-              await co();
+              await po();
               const S = await (await fetch(M("/question-modal/notify/test"), {
                 method: "POST",
                 headers: L(),
@@ -9460,7 +9468,7 @@ function td(t, e, n) {
     B
   ])), a;
 }
-function nd(t, e, n, a, r) {
+function ad(t, e, n, a, r) {
   let o = e;
   const s = [], d = n === "session" ? "session" : "global", i = {
     自动分析: "ai",
@@ -9475,12 +9483,12 @@ function nd(t, e, n, a, r) {
   const v = r && r.providerGroups || [], b = g.map((m) => {
     const N = l.templates.filter((T) => String(T.id) === String(m))[0];
     return { value: m, label: N && (N.name || N.id) || m };
-  }), k = l.runSub || "default", y = Mc[k] || k;
+  }), k = l.runSub || "default", y = Lc[k] || k;
   if ((o === "session" || o === "default" || o === "global" || o === "prompt") && (o = "run"), o === "run" && s.push(t.createElement("div", {
     className: "qm-set-subtabs",
     key: "subtabs",
     "data-qm-runs-sub": y
-  }, Bc.map((m, N) => {
+  }, Mc.map((m, N) => {
     const T = m.key === "param-sets" ? l.libs.paramSets.length : m.key === "notify-profiles" ? l.libs.notifyProfiles.length : m.key === "prompt" ? l.templates.length : 0, B = [m.label];
     return T && B.push(t.createElement("span", { key: "n", className: "n" }, String(T))), t.createElement("button", {
       key: "st" + N,
@@ -9492,11 +9500,11 @@ function nd(t, e, n, a, r) {
       }
     }, B);
   }))), o === "schedule")
-    return s.push(...Vc(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
+    return s.push(...Xc(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
   if (o === "run" && y === "param-sets")
-    return s.push(...Xc(t, { groups: v, tplChoices: b })), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
+    return s.push(...Yc(t, { groups: v, tplChoices: b })), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
   if (o === "run" && y === "notify-profiles")
-    return s.push(...Yc(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
+    return s.push(...Rc(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
   if (o === "run" && y === "default") {
     s.push(t.createElement("div", {
       className: "qm-set-schednote",
@@ -9515,7 +9523,7 @@ function nd(t, e, n, a, r) {
       )
     ]));
     const m = String(Ze("mode", "manual", "global"));
-    return s.push(...mr(t, Is, {
+    return s.push(...ur(t, As, {
       scope: d,
       currentMode: m,
       modeLabel: f,
@@ -9523,7 +9531,7 @@ function nd(t, e, n, a, r) {
       groups: v,
       tplChoices: b,
       tplOpts: g,
-      explicitEmptyModel: sr("model_id"),
+      explicitEmptyModel: or("model_id"),
       edit: fe
     })), s.push(t.createElement("div", {
       key: "subagent-note",
@@ -9547,15 +9555,15 @@ function nd(t, e, n, a, r) {
   }
   if (o === "run" && y === "backup")
     return !l.cfgBackup.loaded && !l.cfgBackup.busy && setTimeout(() => {
-      Kn();
-    }, 0), s.push(...gc(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
+      Hn();
+    }, 0), s.push(...hc(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
   if (o === "run" && y === "custom-api")
-    return s.push(...td(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
+    return s.push(...nd(t)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
   if (o === "run" && y === "behavior")
-    return s.push(...ed(t, d)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
+    return s.push(...td(t, d)), t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
   if (o === "run" && y === "prompt" && (o = "prompt"), o === "session") {
     const m = String(Ze("mode", "manual"));
-    s.push(...mr(t, Gc, {
+    s.push(...ur(t, Jc, {
       scope: d,
       currentMode: m,
       modeLabel: f,
@@ -9563,13 +9571,13 @@ function nd(t, e, n, a, r) {
       groups: v,
       tplChoices: b,
       tplOpts: g,
-      explicitEmptyModel: sr("model_id"),
+      explicitEmptyModel: or("model_id"),
       edit: fe
     }));
   } else if (o === "global" || o === "default") {
     if (o === "default") {
       const N = String(Ze("mode", "manual", "global"));
-      s.push(...mr(t, Is, {
+      s.push(...ur(t, As, {
         scope: d,
         currentMode: N,
         modeLabel: f,
@@ -9577,7 +9585,7 @@ function nd(t, e, n, a, r) {
         groups: v,
         tplChoices: b,
         tplOpts: g,
-        explicitEmptyModel: sr("model_id"),
+        explicitEmptyModel: or("model_id"),
         edit: fe
       }));
     }
@@ -9616,7 +9624,7 @@ function nd(t, e, n, a, r) {
               key: "ed",
               "data-qm-tpl-edit": String(T.id),
               onClick: () => {
-                _c(String(T.id));
+                Nc(String(T.id));
               }
             }, "编辑"),
             t.createElement("button", {
@@ -9627,7 +9635,7 @@ function nd(t, e, n, a, r) {
               disabled: x,
               title: x ? "内置模板不可删除（可编辑覆盖，删除后恢复出厂）" : "删除模板",
               onClick: () => {
-                x || Tc(String(T.id));
+                x || zc(String(T.id));
               }
             }, "删除")
           ]),
@@ -9645,7 +9653,7 @@ function nd(t, e, n, a, r) {
         key: "new",
         "data-qm-tpl-new": "1",
         onClick: () => {
-          Sc();
+          _c();
         }
       }, "＋ 新建模板")
     ])), N) {
@@ -9660,14 +9668,14 @@ function nd(t, e, n, a, r) {
             "data-qm-tpl-field": x,
             placeholder: $,
             value: String(((E = l.tplEdit) == null ? void 0 : E[x]) || ""),
-            onChange: (z) => zs(x, z && z.target ? z.target.value : "")
+            onChange: (z) => Is(x, z && z.target ? z.target.value : "")
           }) : t.createElement("input", {
             key: "c",
             className: "qm-set-input",
             "data-qm-tpl-field": x,
             placeholder: $,
             value: String(((P = l.tplEdit) == null ? void 0 : P[x]) || ""),
-            onChange: (z) => zs(x, z && z.target ? z.target.value : "")
+            onChange: (z) => Is(x, z && z.target ? z.target.value : "")
           })
         ]);
       };
@@ -9703,7 +9711,7 @@ function nd(t, e, n, a, r) {
             "data-qm-tpl-save": "1",
             disabled: !!l.tplBusy,
             onClick: () => {
-              Cc();
+              Tc();
             }
           }, l.tplBusy ? "保存中…" : "保存"),
           t.createElement("button", {
@@ -9712,7 +9720,7 @@ function nd(t, e, n, a, r) {
             key: "cancel",
             "data-qm-tpl-cancel": "1",
             onClick: () => {
-              Nc();
+              Cc();
             }
           }, "取消")
         ])
@@ -9723,7 +9731,7 @@ function nd(t, e, n, a, r) {
       (U) => U && T.some(
         (ee) => ee.tool_call_id === U.tool_call_id
       )
-    ), $ = m ? m.threshold : null, E = gr($), P = $ !== null && $ <= 0, z = !!(m && (m.busy || m.thrBusy)) || _.length === 0 || P, J = !!(m && (m.busy || m.thrBusy)) || S.length === 0;
+    ), $ = m ? m.threshold : null, E = hr($), P = $ !== null && $ <= 0, z = !!(m && (m.busy || m.thrBusy)) || _.length === 0 || P, J = !!(m && (m.busy || m.thrBusy)) || S.length === 0;
     if (s.push(t.createElement("div", {
       className: "qm-set-stalehead",
       key: "sh"
@@ -9764,7 +9772,7 @@ function nd(t, e, n, a, r) {
             value: $ === null ? "" : String($),
             onChange: (U) => {
               const ee = Number(U.target.value);
-              l.draft.release_after_sec = ee, l.stale.threshold = ee, l.stale.msgKind = "", l.stale.msg = "已选择「" + gr(ee) + "」，点下方「保存」后生效", w();
+              l.draft.release_after_sec = ee, l.stale.threshold = ee, l.stale.msgKind = "", l.stale.msg = "已选择「" + hr(ee) + "」，点下方「保存」后生效", w();
             }
           }, [
             // 未取到时不渲染任何具体档位，避免默认高亮误导
@@ -9810,7 +9818,7 @@ function nd(t, e, n, a, r) {
           "data-qm-stale-scan": "1",
           disabled: !!(m && m.busy),
           onClick: () => {
-            Nl();
+            Cl();
           }
         }, m && m.busy ? "扫描中…" : "扫描"),
         t.createElement("button", {
@@ -9823,7 +9831,7 @@ function nd(t, e, n, a, r) {
           disabled: z,
           title: P ? "自动释放已关闭，请逐条释放" : _.length ? `释放全部 ${_.length} 条已超阈值的阻塞问卷（观察期内 ${B.length} 条不参与）` : "当前没有已超阈值的阻塞问卷",
           onClick: () => {
-            Cl();
+            Tl();
           }
         }, _.length ? `全部释放（阻塞·已超阈值 ${_.length} 条）` : "全部释放"),
         t.createElement("button", {
@@ -9835,7 +9843,7 @@ function nd(t, e, n, a, r) {
           disabled: J,
           title: S.length ? `清理全部 ${S.length} 条残留问卷（仅收尾状态，无副作用）` : "当前没有可清理的残留问卷",
           onClick: () => {
-            Tl();
+            zl();
           }
         }, S.length ? `全部清理（残留 ${S.length} 条）` : "全部清理")
       ])
@@ -9882,7 +9890,7 @@ function nd(t, e, n, a, r) {
             `该问卷仍在观察期内（已挂起 ${A.idle_text}，阈值 ${E}）${V}。
 
 强制释放等于替用户交卷，其正在填写的内容将丢失。确定继续？`
-          ) && er([A.tool_call_id]);
+          ) && tr([A.tool_call_id]);
         }, Y = !!(m && m.copied) && m.copied === A.tool_call_id, Ee = (V) => {
           const ve = Number(V);
           if (!V || !isFinite(ve) || ve <= 0) return "-";
@@ -9988,7 +9996,7 @@ function nd(t, e, n, a, r) {
                 disabled: !!(m && m.busy),
                 title: Q ? "释放该问卷（唤醒对应会话）" : "仍在观察期内，点击需二次确认",
                 onClick: () => {
-                  Q ? er([A.tool_call_id]) : X();
+                  Q ? tr([A.tool_call_id]) : X();
                 }
               }, Q ? "释放" : "强制释放"),
               t.createElement("button", {
@@ -10000,7 +10008,7 @@ function nd(t, e, n, a, r) {
                 disabled: !!(m && m.busy) || !ke,
                 title: ke ? "终止该会话并取消其前台工具调用" : "该问卷已无活跃等待，对应会话通常也已不存在，无需终止",
                 onClick: () => {
-                  zl([A.tool_call_id]);
+                  Il([A.tool_call_id]);
                 }
               }, "终止会话")
             ] : [
@@ -10012,7 +10020,7 @@ function nd(t, e, n, a, r) {
                 disabled: !!(m && m.busy),
                 title: "清理该残留记录（仅收尾状态，无副作用）",
                 onClick: () => {
-                  er([A.tool_call_id], "清理");
+                  tr([A.tool_call_id], "清理");
                 }
               }, "清理残留")
             ]
@@ -10094,13 +10102,13 @@ function nd(t, e, n, a, r) {
   }
   return t.createElement("div", { className: "qm-set-tabbody", key: "tb" }, s);
 }
-function ad(t) {
+function rd(t) {
   const { R: e, open: n, onClose: a } = t;
   if (!n) return null;
-  const r = Re(), o = r && r.Modal, s = !t.tab, d = t.tab || "", i = fo(d) ? "session" : "global", f = e.createElement(
+  const r = Re(), o = r && r.Modal, s = !t.tab, d = t.tab || "", i = go(d) ? "session" : "global", f = e.createElement(
     "div",
     { className: "qm-set-tabs", key: "tabs" },
-    cr.map((ae) => e.createElement("button", {
+    dr.map((ae) => e.createElement("button", {
       key: ae.key,
       type: "button",
       className: "qm-set-tab" + (!s && ae.key === d ? " qm-set-tabon" : ""),
@@ -10111,7 +10119,7 @@ function ad(t) {
         }
       }
     }, ae.label))
-  ), g = cr.filter((ae) => ae.key === d)[0] || cr[0], v = t.cfg && t.cfg.schedule || null, b = v && v.name ? String(v.name) : "默认参数", k = v ? "schedule" : "default", y = e.createElement("div", {
+  ), g = dr.filter((ae) => ae.key === d)[0] || dr[0], v = t.cfg && t.cfg.schedule || null, b = v && v.name ? String(v.name) : "默认参数", k = v ? "schedule" : "default", y = e.createElement("div", {
     className: "qm-set-runtime-wrap",
     key: "rtw",
     "data-qm-runtime-wrap": "1",
@@ -10166,7 +10174,7 @@ function ad(t) {
       animation: "qm-set-pulse 1.2s ease-in-out infinite",
       animationDelay: ae * 0.15 + "s"
     }
-  }))) : null, S = s ? x : nd(e, d, i, t.sessData, {
+  }))) : null, S = s ? x : ad(e, d, i, t.sessData, {
     modelOptions: t.modelOptions,
     templateOptions: t.templateOptions,
     providerGroups: t.providerGroups
@@ -10195,7 +10203,7 @@ function ad(t) {
         disabled: !!t.saving,
         title: "放弃未保存的修改，恢复到上一次保存的参数",
         onClick: () => {
-          po(), w();
+          mo(), w();
         }
       }, "撤销") : null,
       // 保存按钮在「时间策略」页隐藏（2026-11-23）：
@@ -10211,7 +10219,7 @@ function ad(t) {
         // 把当前值固化到目标作用域；只有请求进行中才禁用。
         disabled: !!t.saving,
         onClick: () => {
-          co();
+          po();
         }
       }, t.saving ? "保存中…" : "保存")
     ])
@@ -10258,7 +10266,7 @@ function ad(t) {
         className: "qm-set-btn qm-set-dcok",
         "data-qm-delconfirm-ok": "1",
         onClick: () => {
-          vc();
+          wc();
         }
       }, "确定删除")
     ])
@@ -10323,7 +10331,7 @@ function ad(t) {
     Ae
   ]);
 }
-function rd(t) {
+function sd(t) {
   try {
     const e = t && t.sender, n = ze().React;
     if (!n) return;
@@ -10331,31 +10339,31 @@ function rd(t) {
       console.log("[question-modal] chat.sender.addPrefix unavailable — settings entry skipped");
       return;
     }
-    const a = n.createElement(Pc, {
+    const a = n.createElement(Bc, {
       R: n,
       onOpen: () => {
-        zc();
+        Ic();
       }
     });
-    e.addPrefix(Gs, a, {
+    e.addPrefix(Js, a, {
       id: "question-modal.settings-btn",
-      order: Ss
-    }), console.log("[question-modal] settings entry registered (order " + Ss + ")");
+      order: _s
+    }), console.log("[question-modal] settings entry registered (order " + _s + ")");
   } catch (e) {
     console.error("[question-modal] settings entry failed:", e);
   }
 }
-function sd() {
-  const t = sl();
+function od() {
+  const t = ol();
   if (!t || typeof t.toolRender != "function") return !1;
   try {
-    return ll(), t.toolRender(Gs, us, fc), console.log("[question-modal] registered via chat.toolRender for", us), rd(t), !0;
+    return cl(), t.toolRender(Js, fs, gc), console.log("[question-modal] registered via chat.toolRender for", fs), sd(t), !0;
   } catch (e) {
     return console.error("[question-modal] toolRender failed:", e), !1;
   }
 }
 (function t(e) {
-  if (!sd()) {
+  if (!od()) {
     if (e > 40) {
       console.warn("[question-modal] chat.toolRender never available");
       return;

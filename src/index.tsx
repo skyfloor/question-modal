@@ -10871,6 +10871,14 @@ function paramSetChips(R: any, params: any): any[] {
   return chips;
 }
 
+// 暂停倒计时显示基准（2026-11-30 修复 off-by-one「05:01」）：
+// 后端 `until` = 后端时钟 + N 分钟，`pause.remain` 是后端同一时钟算出的准确剩余秒
+// （刚暂停恒为 300）。旧实现用 `until - 前端Date.now()` 再 ceil，前端时钟比后端慢
+// 约 1 秒时得 300.5 → ceil=301 → 显示「05:01」。改为：首次看到某 until 时记住后端的
+// remain 与当时前端时刻，之后每帧 = remain - 已过前端秒数。until 不变（同一次暂停）
+// 就沿用基准连续递减；until 变化（重新暂停）才重置。全程不依赖两端时钟对齐。
+const _qmPauseDisplayBase: Record<string, { until: number; remain: number; seenAt: number }> = {};
+
 /** 单条策略卡（展示态 / 编辑态二选一）。 */
 function renderScheduleCard(
   R: any, item: any, idx: number,
@@ -10891,7 +10899,20 @@ function renderScheduleCard(
   // 但用户仍需在卡片上看到「暂停中」+倒计时+「恢复」按钮。
   const pause = ctx.pauses[id];
   const isPaused = !!pause && pause.remain > 0;
-  const remainSec = isPaused ? Math.max(0, Math.ceil((pause.until * 1000 - ctx.nowSec) / 1000)) : 0;
+  // 倒计时：用后端准确 remain 作首帧基准，前端只按本地时钟递减（消除时钟偏差导致的 05:01）
+  let remainSec = 0;
+  if (isPaused) {
+    const b = _qmPauseDisplayBase[id];
+    if (!b || b.until !== pause.until) {
+      _qmPauseDisplayBase[id] = { until: pause.until, remain: pause.remain, seenAt: ctx.nowSec };
+      remainSec = pause.remain;                       // 首帧 = 后端准确值（300 → 05:00）
+    } else {
+      remainSec = Math.max(0, b.remain - Math.floor((ctx.nowSec - b.seenAt) / 1000));
+    }
+    if (remainSec <= 0) delete _qmPauseDisplayBase[id];
+  } else {
+    delete _qmPauseDisplayBase[id];
+  }
   const mm = String(Math.floor(remainSec / 60)).padStart(2, "0");
   const ss = String(remainSec % 60).padStart(2, "0");
   const cls = "qm-set-tscard"
