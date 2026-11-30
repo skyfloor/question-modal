@@ -644,11 +644,11 @@ SETTINGS_SCHEMA: dict[str, dict] = {
         "batch": 4, "label": "拦截记录条数",
     },
     # ── 时间策略暂停时长（2026-11-30 boss 需求）─────────────────────
-    # 点「暂停」后当前生效策略临时失效的时长，只提供 5/10/30 分钟三档
-    # （前端行为参数下拉限定这三档，后端按 min/max 校验）。到期自动恢复，
+    # 点「暂停」后当前生效策略临时失效的时长，提供 5/10/30/60/120 分钟五档
+    # （前端行为参数下拉限定这五档，后端按 min/max 校验）。到期自动恢复，
     # 暂停期间可再点一次「恢复」立即生效。
     "schedule_pause_min": {
-        "default": 5, "type": "int", "min": 5, "max": 30,
+        "default": 5, "type": "int", "min": 5, "max": 120,
         "scope": "global", "batch": 4, "label": "暂停时长（分钟）",
     },
     # ── 挂起自动释放（P0-1，2026-11-15）────────────────────────────
@@ -4617,6 +4617,9 @@ def build_router() -> APIRouter:
             "key_ts": {},
             # 当前命中的时间策略（null = 未命中）
             "schedule": cfg.get("__schedule__"),
+            # 暂停状态（2026-11-30）：{schedule_id: {until, remain}}，卡片据此
+            # 在暂停期结束后自动重拉配置、切回时间策略模式（已弹问卷跟随）。
+            "pauses": schedule_pause_info(),
             "libraries": libraries,
             "version": _config_version(),
             "schema": [
@@ -4984,7 +4987,7 @@ def build_router() -> APIRouter:
         """暂停/恢复一条时间策略（2026-11-30）。
 
         body: {id, action: "pause"|"resume", minutes?}
-          pause  —— 时长取 `schedule_pause_min`（5/10/30 分钟），到期自动失效；
+          pause  —— 时长取 `schedule_pause_min`（5/10/30/60/120 分钟），到期自动失效；
           resume —— 删暂停条目，立即恢复。暂停期间 match_schedule 跳过该策略。
         """
         body = body or {}
@@ -5007,7 +5010,7 @@ def build_router() -> APIRouter:
             minutes = int(body.get("minutes") or 5)
         except (TypeError, ValueError):
             minutes = 5
-        if minutes not in (5, 10, 30):
+        if minutes not in (5, 10, 30, 60, 120):
             minutes = 5
         state[sid] = now + minutes * 60
         _save_schedule_pauses(state)

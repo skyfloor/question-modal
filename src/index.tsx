@@ -1706,6 +1706,9 @@ type EffectiveConfig = {
   baseConfig?: Record<string, any>;
   /** 当前命中的时间策略（null = 未命中 → 用基础配置）。 */
   schedule?: { id: string; name: string } | null;
+  /** 暂停状态 {schedule_id: {until(epoch秒), remain(秒)}}。
+   *  2026-11-30：卡片据此在暂停到期后自动重拉配置、切回时间策略模式。 */
+  pauses?: Record<string, { until: number; remain: number }>;
   /** 三个策略库的快照。 */
   libraries?: {
     param_sets?: any[];
@@ -1757,6 +1760,9 @@ async function fetchEffectiveConfig(
       baseConfig: (d.base_config && typeof d.base_config === "object")
         ? d.base_config : undefined,
       schedule: (d.schedule && typeof d.schedule === "object") ? d.schedule : null,
+      // 暂停状态（2026-11-30）：显式透传，否则卡片拿不到到期时间、无法在
+      // 暂停结束后自动切回时间策略模式（与 libraries 同类"出口裁掉"坑）。
+      pauses: (d.pauses && typeof d.pauses === "object") ? d.pauses : undefined,
       libraries: (d.libraries && typeof d.libraries === "object")
         ? d.libraries : undefined,
     };
@@ -3215,6 +3221,12 @@ const MY_TAB = tabId();
 
 /** 其它页面写入了本卡的会话偏好（不是本页写的）时触发一次重读。 */
 const SESSION_PREFS_KEY = "qm:v1:sessionprefs-ping";
+
+/** 时间策略暂停/恢复的同页通知（2026-11-30）。
+ *  storage 事件只在**别的**标签页触发，而设置面板与问卷卡片通常在同一个
+ *  标签页，所以用 CustomEvent 做同页广播；跨标签页另走 localStorage。
+ *  收到后卡片重拉 /effective-config，切到暂停回落模式或恢复策略模式。 */
+const SCHEDULE_PAUSE_EVENT = "qm:schedule-pause-changed";
 
 // ── 阶段 1（2026-11-07）：驱动租约整段删除 ──────────────────────────
 //
@@ -4875,6 +4887,10 @@ function AskUserCard(props: { data?: any }) {
   // 各按各的模式驱动。这个函数让本页在收到跨标签信号时能跟上。
   // 只覆盖 mode / model / ctx / parallel（与 hydrate 的语义一致），
   // 不动模板选择（卡片级，REQ-002）。
+  // 暂停到期自动切回的定时器（2026-11-30 需求 3）。每次 refresh 按最近的
+  // 暂停到期时间重设；到期后重拉配置，此时暂停已失效 → 切回时间策略模式。
+  const pauseTimerRef = R.useRef<any>(null);
+
   const refreshEffective = async (): Promise<void> => {
     try {
       const eff = await fetchEffectiveConfig(
@@ -4889,6 +4905,24 @@ function AskUserCard(props: { data?: any }) {
       if (typeof c.parallel === "boolean") setAnParallel(c.parallel);
       // 模式变了 → 让分析/驱动重新评估当前题（否则新模式下不会重新起跑）。
       setAnNonce((n: number) => n + 1);
+      // ── 暂停到期自动切回（需求 3）──
+      // 清掉旧定时器，按 pauses 里最近的到期时间设一个；到期重拉配置。
+      // 到点时该暂停已失效、pauses 不再含它 → 不会重设，链条自然终止。
+      if (pauseTimerRef.current) {
+        clearTimeout(pauseTimerRef.current);
+        pauseTimerRef.current = null;
+      }
+      const pauses = eff.pauses || {};
+      const pending = Object.keys(pauses)
+        .map((k) => Number(pauses[k] && (pauses[k] as any).until) || 0)
+        .filter((u) => u > Date.now());
+      if (pending.length) {
+        const nextUntil = Math.min.apply(null, pending);
+        pauseTimerRef.current = setTimeout(
+          () => { void refreshEffective(); },
+          Math.max(1000, nextUntil - Date.now() + 300),
+        );
+      }
     } catch (_) { /* 读不到就保持现状，卡片绝不因配置不可达而报错 */ }
   };
 
@@ -5010,7 +5044,16 @@ function AskUserCard(props: { data?: any }) {
       } catch (_) { /* ignore */ }
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    // 同页的时间策略暂停/恢复（2026-11-30 需求 2）：storage 事件本页收不到，
+    // 设置面板与卡片通常同页，故用 CustomEvent 让卡片即时切模式。
+    const onPauseChange = () => { void refreshEffective(); };
+    window.addEventListener(SCHEDULE_PAUSE_EVENT, onPauseChange);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(SCHEDULE_PAUSE_EVENT, onPauseChange);
+      // 卸载时清掉暂停到期定时器，避免对已卸载组件 setState。
+      if (pauseTimerRef.current) clearTimeout(pauseTimerRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answered, callId]);
 
@@ -5093,6 +5136,26 @@ function AskUserCard(props: { data?: any }) {
         setFollowActive(c2.__follow_active__ === true);
       }
       prefsReadyRef.current = true;
+      // 页面刷新/卡片挂载时若策略正处暂停期，按到期时间设定时器（需求 3）：
+      // 到期自动重拉配置，切回时间策略模式。用 hydrate 已拿到的 effRes，
+      // 不额外发请求；refreshEffective 内会清掉旧定时器再重设。
+      if (effRes && (effRes as any).pauses) {
+        const pauses = (effRes as any).pauses as Record<string, { until: number }>;
+        const pending = Object.keys(pauses)
+          .map((k) => Number(pauses[k] && pauses[k].until) || 0)
+          .filter((u) => u > Date.now());
+        if (pending.length && pauseTimerRef.current) {
+          clearTimeout(pauseTimerRef.current);
+          pauseTimerRef.current = null;
+        }
+        if (pending.length) {
+          const nextUntil = Math.min.apply(null, pending);
+          pauseTimerRef.current = setTimeout(
+            () => { void refreshEffective(); },
+            Math.max(1000, nextUntil - Date.now() + 300),
+          );
+        }
+      }
       // The gate flipped after the analysis effect already ran (and skipped),
       // so nudge it — reuses anNonce, which the effect already depends on.
       setAnNonce((n: number) => n + 1);
@@ -8641,7 +8704,7 @@ async function deleteSchedule(id: string): Promise<boolean> {
 }
 
 /** 暂停/恢复一条时间策略（2026-11-30）。
- *  pause 时读行为参数 schedule_pause_min（5/10/30 分钟）随请求发给后端；
+ *  pause 时读行为参数 schedule_pause_min（5/10/30/60/120 分钟）随请求发给后端；
  *  resume 时后端删除暂停条目。两种都重新拉 libraries 刷新徽标与 activeId。 */
 async function toggleSchedulePause(id: string, paused: boolean): Promise<boolean> {
   settingsState.libs.busy = true;
@@ -8654,6 +8717,13 @@ async function toggleSchedulePause(id: string, paused: boolean): Promise<boolean
   settingsState.libs.busy = false;
   if (!d) return false;
   await loadLibraries();
+  // 已弹问卷跟随模式切换（2026-11-30 boss 需求 2）：暂停/恢复成功后广播，
+  // 让所有未作答卡片重拉 /effective-config 并切到新模式。
+  // 同页走 CustomEvent（storage 事件本页收不到）；跨标签页写 localStorage ping。
+  try {
+    window.dispatchEvent(new CustomEvent(SCHEDULE_PAUSE_EVENT, { detail: { id } }));
+    localStorage.setItem(SESSION_PREFS_KEY, MY_TAB + ":pause:" + Date.now());
+  } catch (_) { /* 通知失败不影响暂停本身 */ }
   return true;
 }
 
@@ -11869,9 +11939,13 @@ function behaviorCategory(R: any, scope: string): any[] {
     "用于排查卡住问题；“不保留”= 不记录", "global", scope));
 
   // 暂停时长（2026-11-30 boss 需求 3）：时间策略卡片「暂停」按钮的倒计时时长。
-  const PAUSE_OPTS = ["5 分钟", "10 分钟", "30 分钟"];
-  const PAUSE_BY_LABEL: Record<string, number> = { "5 分钟": 5, "10 分钟": 10, "30 分钟": 30 };
-  const PAUSE_LABEL: Record<number, string> = { 5: "5 分钟", 10: "10 分钟", 30: "30 分钟" };
+  const PAUSE_OPTS = ["5 分钟", "10 分钟", "30 分钟", "1 小时", "2 小时"];
+  const PAUSE_BY_LABEL: Record<string, number> = {
+    "5 分钟": 5, "10 分钟": 10, "30 分钟": 30, "1 小时": 60, "2 小时": 120,
+  };
+  const PAUSE_LABEL: Record<number, string> = {
+    5: "5 分钟", 10: "10 分钟", 30: "30 分钟", 60: "1 小时", 120: "2 小时",
+  };
   const pv = Number(cfgValue("schedule_pause_min", 5, "global"));
   kids.push(setRow(R, "ps1", "暂停时长",
     setSelect(R, "selps", PAUSE_LABEL[pv] || "5 分钟", PAUSE_OPTS,
