@@ -54,6 +54,40 @@ function chatApi(): any { return (window as any).QwenPaw?.chat || null; }
 function antdLib(): any { return host().antd || {}; }
 function iconLib(): any { return host().antdIcons || {}; }
 
+// ── 内联 SVG 图标（2026-11-30 boss 需求：卡片不用 emoji 图标）──
+// 自包含 SVG，不依赖宿主图标注册表（harness 环境无宿主图标也能渲染）。
+// 保留伴生文字标签（如「附件」），只把 emoji 图形换成 SVG —— 这样视觉上
+// 无 emoji，同时 hasText 文本判据不受影响（判据读文本节点，SVG 无文字）。
+const QM_SVG: Record<string, string> = {
+  // 附件（回形针）
+  attach: "M16.5 6.5l-7.8 7.8a2.5 2.5 0 01-3.5-3.5l7.8-7.8a3.5 3.5 0 014.9 4.9l-7.8 7.8a1.5 1.5 0 01-2.1-2.1l7.1-7.1",
+  // 暂停（双竖条）/ 播放（三角）
+  pause: "M7 5h3v14H7zM14 5h3v14h-3z",
+  play: "M8 5l11 7-11 7z",
+  // 恢复（环形箭头）
+  restore: "M12 5a7 7 0 107 7M12 5l3-3M12 5l-3-3M19 12l-3-3M19 12l-3 3",
+  // 警告（三角+感叹号）
+  warn: "M12 3l9 16H3zM12 9v5M12 17h.01",
+  // 对勾（状态 OK）
+  check: "M5 13l4 4L19 7",
+  // 锁（释放阻塞）
+  lock: "M7 10V7a5 5 0 0110 0v3M6 10h12v10H6z",
+  // 文档（标题）
+  doc: "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6",
+  // 圆点（付费/免费/阻塞状态）——用 fill 圆，不用彩色 emoji
+  dot: "M12 6a6 6 0 100 12 6 6 0 000-12z",
+};
+
+function svgIcon(R: any, name: keyof typeof QM_SVG, color = "currentColor", size = 14): any {
+  return R.createElement("svg", {
+    viewBox: "0 0 24 24", width: size, height: size,
+    fill: name === "dot" || name === "pause" || name === "play" ? color : "none",
+    stroke: name === "dot" || name === "pause" || name === "play" ? "none" : color,
+    strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+    style: { verticalAlign: "-2px", flex: "none" }, "aria-hidden": "true",
+  }, R.createElement("path", { d: QM_SVG[name] }));
+}
+
 // Title icon: an antd icon instead of the "❓" glyph.  Only names that exist
 // in the host's 447-icon registry may be used (a missing one throws
 // React #130), hence the guarded lookup with a text fallback.
@@ -69,7 +103,8 @@ function titleIconNode(R: any): any {
       });
     }
   }
-  return R.createElement("span", { style: { color: "var(--app-accent, #ff7f16)" } }, "📋");
+  // 宿主无图标库时的兜底：内联 SVG（取代原 📋 emoji）。
+  return svgIcon(R, "doc", "var(--app-accent, #ff7f16)", 15);
 }
 
 // One-time stylesheet.  Injected at module scope (NOT inside a React effect)
@@ -717,7 +752,9 @@ function injectStyles(): void {
       ".qm-set-tscountdown{flex:none;font-size:12px;font-weight:600;color:#64748b;",
       "font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 7px;",
       "border-radius:5px;background:#eef2f7;border:1px solid #dbe3ec;white-space:nowrap}",
-      ".qm-set-tsbtn.qm-set-tspause{color:#475569;border-color:#cbd5e1}",
+      // 暂停按钮「未暂停」态不再给专属高亮——回落基础按钮样式（与旁边编辑/
+      // 删除按钮同视觉权重）。只有真正进入暂停态时才由 .qm-set-tsresume 高亮。
+      // 修复 2026-11-30 boss 反馈：未选择时暂停按钮比旁边更亮，误导为已选中。
       ".qm-set-tsbtn.qm-set-tsresume{color:#059669;border-color:#a7f3d0;background:#ecfdf5}",
       ".qm-set-tsbtn.qm-set-tsresume:hover{color:#047857;border-color:#6ee7b7;background:#d1fae5}",
       // 时段：等宽字体 + nowrap。nowrap 必须有，否则「22:00 → 08:00 次日」
@@ -1244,10 +1281,10 @@ function externalTextLen(callId: string): number {
  *  phase: "waiting" 正常等待 | "stalled" 越过阻塞阈值 */
 function waitPhaseText(phase: string): string {
   if (phase === "stalled") {
-    return "⏳ 已提交，模型处理中 · 已越过阻塞阈值，多为模型限流/报错；"
-      + "若发新消息报「A task is already running」，点右上角 🔒 释放阻塞";
+    return "已提交，模型处理中 · 已越过阻塞阈值，多为模型限流/报错；"
+      + "若发新消息报「A task is already running」，点右上角释放阻塞图标";
   }
-  return "⏳ 已提交，模型处理中";
+  return "已提交，模型处理中";
 }
 
 /** 卡片当前该不该显示等待行。返回 null = 不显示（失效卡 / 跳过卡 / 未提交 /
@@ -3521,7 +3558,7 @@ function AttachRow(props: {
       type: "button", disabled: disabled || uploading, style: pick,
       title: "与输入框相同的附件限制（也可直接粘贴）",
       onClick: onPick,
-    }, uploading ? "上传中…" : "📎 附件"),
+    }, uploading ? "上传中…" : ["附件 ", svgIcon(R, "attach", "currentColor", 13)]),
     error ? R.createElement("span", {
       "data-qm-att-error": "true",
       style: { fontSize: 12, color: "var(--app-danger-text, #d4380d)", maxWidth: 320 },
@@ -3641,8 +3678,8 @@ function ModelCapsule(props: {
         background: "var(--app-surface-subtle, rgba(127,127,127,0.08))",
       },
     },
-      tabBtn("paid", "付费 🟡 " + paidCount),
-      tabBtn("free", "免费 🟢 " + freeCount)),
+      tabBtn("paid", ["付费 ", svgIcon(R, "dot", "#ff7f16", 10), " " + paidCount]),
+      tabBtn("free", ["免费 ", svgIcon(R, "dot", "#16a34a", 10), " " + freeCount])),
     groups.length
       ? R.createElement("div", null, groups.map((g, gIdx) =>
           // 厂商循环色状态点（蓝 → 橙 → 蓝…），与 prompt-forge 一致
@@ -6439,7 +6476,7 @@ function AskUserCard(props: { data?: any }) {
     const hint = verb === "提交"
       ? "请选择后再提交；如需跳过，请点「跳过并提交」或逐题「跳过本题」。"
       : "请选择后再继续；如需跳过，请点「跳过本题」。";
-    setGateBlocked("⛔ " + nums + "尚未选择。" + hint);
+    setGateBlocked(nums + "尚未选择。" + hint);
     const visN = visibleIndices(questions, eff).length;
     void doPostJson("/question-modal/gate-block", {
       request_id: reqId, tool_call_id: callId, session_id: cardSessionId(callId),
@@ -7315,7 +7352,7 @@ function AskUserCard(props: { data?: any }) {
           style: { color: "var(--app-text-tertiary, inherit)", fontSize: 12 },
         }, "›"),
         R.createElement("span", { style: { fontSize: 13, fontWeight: 500 } },
-          deadReason ? "⚠ 问卷已失效" : "✓ 已跳过问卷"),
+          deadReason ? "问卷已失效" : "已跳过问卷"),
         // 跳过原因（用户裁定 2026-11-08 第 1 项）：折叠行也要能看出「为什么」，
         // 不能只剩光秃秃的「跳过」。用 warning 色与状态字区分，且不撑破布局。
         skipReason
@@ -7472,7 +7509,7 @@ function AskUserCard(props: { data?: any }) {
           border: "1px solid var(--app-warning-border, rgba(255,166,0,0.35))",
           color: "var(--app-text-secondary, #6b6b6b)",
         },
-      }, "⚠ 本题没有可用的推荐，已标记为未作答（可手动选择后继续）")
+      }, "本题没有可用的推荐，已标记为未作答（可手动选择后继续）")
     : null;
 
   /** 1B：末页提交前，把「无推荐被跳过」的题号明确列出来。 */
@@ -7490,7 +7527,7 @@ function AskUserCard(props: { data?: any }) {
           border: "1px solid var(--app-warning-border, rgba(255,166,0,0.35))",
           color: "var(--app-text-secondary, #6b6b6b)",
         },
-      }, "⚠ 第 " + noRecList.map((i) => i + 1).join("、") +
+      }, "第 " + noRecList.map((i) => i + 1).join("、") +
          " 题没有可用推荐，已按未作答提交")
     : null;
 
@@ -7690,7 +7727,7 @@ function AskUserCard(props: { data?: any }) {
       disabled: answered || busy,
       onClick: () => { setMoreOpen(false); submit(undefined, true); },
     }),
-    hdrMenuItem("跳过问卷 ⚠", {
+    hdrMenuItem("跳过问卷", {
       // US-004: 不可逆动作不再直接执行——收起菜单，弹二次确认气泡，
       // 确认后才调用原 skipAll。title 保留原按钮的不可恢复警示语义。
       disabled: answered || busy,
@@ -7973,7 +8010,9 @@ function AskUserCard(props: { data?: any }) {
               title: autoPaused
                 ? "恢复自动答题"
                 : "暂停自动答题，交给你手动作答",
-            }, autoPaused ? "▶ 继续" : "⏸ 停止")
+            }, autoPaused
+              ? ["继续 ", svgIcon(R, "play", "currentColor", 12)]
+              : ["停止 ", svgIcon(R, "pause", "currentColor", 12)])
           : null,
         // US-001: 「更多」(⋮) 与「查看上下文」(ⓘ) 两个 icon 微按钮 + 弹出层，
         // 纯增量插在现有控件之后、进度 pill 之前（demo v5 形态）。
@@ -8049,12 +8088,12 @@ function AskUserCard(props: { data?: any }) {
             // 用户把「题级计时提示」改成 5 秒后，提示仍说「已超过 60s」
             // ——文案与真实判据不符，等于对用户说谎。
             (slowActive
-              ? ("⚠️ 本题已超过 " + slowSecShown + "s，可直接跳过或继续作答，")
-              : "⚠️ 无法取得本次问卷的会话句柄，")
+              ? ("本题已超过 " + slowSecShown + "s，可直接跳过或继续作答，")
+              : "无法取得本次问卷的会话句柄，")
             + "阻塞期间发新消息会报「A task is already running」；"
             // US-005: 释放动作收口到 header 右上角 🔒 icon（releaseLockBtn），
             // 横幅只保留文字引导，不再内嵌释放按钮。
-            + "若你不想继续作答，点右上角 🔒 释放阻塞。"))
+            + "若你不想继续作答，点右上角释放阻塞图标。"))
       : null,
 
     // Persistent gate-rejection banner (red).  Doubles as proof-of-bundle:
@@ -8486,7 +8525,7 @@ function cfgBackupBody(R: any): any[] {
               title: "从这份备份恢复配置",
               onClick: () => { B.confirmName = nm; B.confirmKind = "restore";
                 settingsRenderPanel(); },
-            }, "↺ 恢复"),
+            }, ["恢复 ", svgIcon(R, "restore", "currentColor", 12)]),
             R.createElement("button", {
               key: "d", type: "button", className: "qm-set-tsbtn qm-set-tsdel",
               "data-qm-backup-del": nm, disabled: B.busy,
@@ -11149,7 +11188,9 @@ function renderScheduleCard(
           title: isPaused ? "立即恢复这条策略" : "暂停当前生效策略（可在行为参数设置时长）",
           disabled: !!ctx.busy,
           onClick: () => { void toggleSchedulePause(id, isPaused); },
-        }, isPaused ? "▶ 恢复" : "⏸ 暂停") : null,
+        }, isPaused
+          ? ["恢复 ", svgIcon(R, "play", "currentColor", 12)]
+          : ["暂停 ", svgIcon(R, "pause", "currentColor", 12)]) : null,
         R.createElement("button", {
           key: "e", type: "button", className: "qm-set-tsbtn",
           "data-qm-ts-edit": id,
@@ -12130,7 +12171,9 @@ function customApiCategory(R: any, scope: string, isSession: boolean): any[] {
       className: "qm-apistatus " + (apiMissing.length ? "miss" : "ok"),
       "data-qm-api-status": apiMissing.length ? "missing" : "ok",
     }, [
-      R.createElement("span", { key: "i" }, apiMissing.length ? "⚠" : "✓"),
+      R.createElement("span", { key: "i" }, apiMissing.length
+        ? svgIcon(R, "warn", "currentColor", 14)
+        : svgIcon(R, "check", "currentColor", 14)),
       R.createElement("span", { key: "t" },
         apiMissing.length
           ? "还缺 " + apiMissing.length + " 项必传参数：" + apiMissing.join("、")
@@ -13128,7 +13171,7 @@ function settingsTabBody(
       };
 
       const secBlocking = renderSection("blocking",
-        `🔴 正在阻塞会话（${blocking.length} 条）`,
+        `正在阻塞会话（${blocking.length} 条）`,
         "agent 正在等待这些问卷的作答结果；「释放」会唤醒对应会话继续运行。",
         blocking, "page");
       const secResidual = renderSection("residual",
