@@ -1,7 +1,7 @@
 {
   "id": "question-modal",
   "name": "Question Modal 问卷弹窗",
-  "version": "3.0.6",
+  "version": "3.0.7",
   "type": "tool",
   "description": "对话内多页问卷，收集用户拍板、结构化答案与开放需求；问答题支持填空与附件上传",
   "author": "skyfloor",
