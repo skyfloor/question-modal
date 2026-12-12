@@ -12520,6 +12520,34 @@ function settingsTabBody(
       explicitEmptyModel: cfgExplicitEmpty("model_id"),
       edit: cfgEdit,
     }));
+    // ── 通知方式引用（2026-12-12 boss 需求）────────────────────────
+    //
+    // 默认参数直接引用「运行参数 › 通知配置」里命名好的通知配置：
+    // 选中即用该配置的 pc/bg 接管下方「通知渠道」两行；不选则沿用两行。
+    // 选项列表来自 /libs 的窄口径结果（首屏随 effective-config 一并下发）。
+    const npLib = settingsState.libs.notifyProfiles || [];
+    const npCur = String(cfgValue("notify_profile_id", "", "global") || "");
+    const npChoices: any[] = [
+      { value: "", label: "关闭（不通知）" },
+    ].concat(npLib.map((np: any) => ({
+      value: String(np.id || ""),
+      label: String(np.name || np.id || "未命名通知配置"),
+    })));
+    // 引用的配置可能已被 force 删除：保留一个只读占位，避免下拉「跳到首项」
+    // 让用户误以为选择还在。
+    if (npCur && !npChoices.some((o: any) => o.value === npCur)) {
+      npChoices.push({
+        value: npCur, label: "（引用已失效：" + npCur + "）",
+      });
+    }
+    bodyKids.push(setRow(
+      R, "np1", "通知方式引用",
+      setSelect(R, "selnp", npCur, npChoices,
+        (val: string) => cfgEdit("notify_profile_id", val)),
+      "通知方式引用「通知配置」中已配置的通知策略"
+        + (npLib.length ? "" : "（当前暂无）"),
+      "global", scope, false,
+    ));
     // ═══════ 子代理说明（2026-11-26：并入默认参数，不单独页签）═══════
     // 子代理不允许其它模式、无可配置项，故只保留一段说明文案。
     bodyKids.push(R.createElement("div", {

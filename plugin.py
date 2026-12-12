@@ -545,6 +545,15 @@ SETTINGS_SCHEMA: dict[str, dict] = {
         "values": ["off", "browser", "wechat", "dingtalk", "feishu"],
         "label": "（旧）人工模式提醒频道",
     },
+    # ── 默认参数引用的通知配置（2026-12-12 boss 需求）───────────────
+    #
+    # 默认参数页新增「通知方式引用」下拉，直接引用命名通知配置。
+    # 空串 = 关闭（不做通知，默认值）；非空 = 按该配置的 pc/bg 发送。
+    # 时间策略命中且自身引用通知配置时优先，未引用则回落本值。
+    "notify_profile_id": {
+        "default": "", "type": "str", "scope": "global", "batch": 5,
+        "maxlen": 64, "label": "通知方式",
+    },
     # ── 双场景通知频道（2026-11-19，boss 需求：通知不再固定单选）──────
     #
     # 旧 `notify_channel` 是全局单选，无法区分「人在 PC 前」与「页面已关」
@@ -1082,13 +1091,14 @@ def resolve_effective(chat_id: str = "") -> dict:
             "question_modal: could not merge global prefs", exc_info=True,
         )
 
-    # ② 命中的时间策略 → 参数组 + 通知配置
+    # ② 时间策略 → 参数组；时间策略/默认参数 → 通知配置
     #
     # 用 try 包住：库文件损坏时宁可退回基础配置，也不能让整个读配置入口抛错
     # （那样连卡片都渲染不出来）。但必须留 WARNING，不能静默降级。
     matched: dict | None = None
-    # 策略层**显式**设置过的键。要让 _migrate_notify_channels 知道
-    # 哪些键是被策略覆盖的（否则旧键迁移会把它盖掉，实测过）。
+    # **显式**设置过通知渠道的键。要让 _migrate_notify_channels 知道
+    # 哪些键是被「时间策略引用」或「默认参数引用」覆盖的（否则旧键迁移
+    # 会把它盖掉，实测过）。
     sched_set: set = set()
     try:
         matched = match_schedule()
@@ -1106,25 +1116,46 @@ def resolve_effective(chat_id: str = "") -> dict:
                             out[key] = params[key]
                             sched_set.add(key)
                     break
-            np_id = str(matched.get("notify_profile_id") or "")
-            if np_id:
-                for prof in load_notify_profiles():
-                    if prof.get("id") != np_id:
-                        continue
-                    ch = prof.get("channels") or {}
-                    if ch.get("pc"):
-                        out["notify_channel_pc"] = ch["pc"]
-                        sched_set.add("notify_channel_pc")
-                    if ch.get("bg"):
-                        out["notify_channel_bg"] = ch["bg"]
-                        sched_set.add("notify_channel_bg")
-                    break
             # 把命中信息一并回传：前端要显示「当前生效：第N条 夜间值守」，
             # 后端日志也需要它来回答「为什么现在是这个行为」。
             out["__schedule__"] = {
                 "id": str(matched.get("id") or ""),
                 "name": str(matched.get("name") or ""),
             }
+
+        # ── 通知配置：默认参数引用 ⊕ 时间策略显式引用（2026-12-12）────
+        #
+        # boss 裁定：
+        #   · 默认参数选中通知方式后，按该配置的 pc/bg 发送。
+        #   · 未选择 = 「关闭」，**不做通知**（不再沿用旧全局渠道两行）。
+        #   · 时间策略自身引用时优先；未引用则回落默认参数（含关闭）。
+        # 两种来源都算「用户显式选择了通知方式」，必须登记进 sched_set，
+        # 否则旧单选迁移会把它盖掉（见 _migrate_notify_channels）。
+        base_np_id = str(out.get("notify_profile_id") or "")
+        sched_np_id = (
+            str(matched.get("notify_profile_id") or "") if matched else ""
+        )
+        np_id = sched_np_id or base_np_id
+        applied = False
+        if np_id:
+            for prof in load_notify_profiles():
+                if prof.get("id") != np_id:
+                    continue
+                ch = prof.get("channels") or {}
+                if ch.get("pc"):
+                    out["notify_channel_pc"] = ch["pc"]
+                    sched_set.add("notify_channel_pc")
+                if ch.get("bg"):
+                    out["notify_channel_bg"] = ch["bg"]
+                    sched_set.add("notify_channel_bg")
+                applied = True
+                break
+        if not applied:
+            # 未选择 / 引用的配置已不存在 → 关闭，绝不再静默沿用旧渠道。
+            out["notify_channel_pc"] = "off"
+            out["notify_channel_bg"] = "off"
+            sched_set.add("notify_channel_pc")
+            sched_set.add("notify_channel_bg")
     except Exception:  # noqa: BLE001
         logger.warning(
             "question_modal: could not apply schedule layer", exc_info=True,
@@ -4592,9 +4623,14 @@ def build_router() -> APIRouter:
         # 策略库快照：前端渲染「参数库」「时间策略」两个页签需要它
         libraries: dict = {"param_sets": [], "notify_profiles": [], "schedules": []}
         try:
+            # 2026-12-12：通知配置必须带上 used_by，否则设置面板首屏
+            # （它只吃这份快照）会把已被引用的配置显示成「未被引用」。
+            np_list = load_notify_profiles()
+            for _np in np_list:
+                _np["used_by"] = _notify_profile_refs(_np["id"])
             libraries = {
                 "param_sets": load_param_sets(),
-                "notify_profiles": load_notify_profiles(),
+                "notify_profiles": np_list,
                 "schedules": load_schedules(),
             }
         except Exception:  # noqa: BLE001
@@ -4801,10 +4837,22 @@ def build_router() -> APIRouter:
         ]
 
     def _notify_profile_refs(np_id: str) -> list[dict]:
-        return [
+        """列出引用该通知配置的位置（时间策略 + 默认参数，2026-12-12）。"""
+        refs = [
             {"id": s["id"], "name": s["name"]}
             for s in load_schedules() if s.get("notify_profile_id") == np_id
         ]
+        # 默认参数也是真实引用：它不是时间策略，但删除保护与 force 清理
+        # 都必须把它算进来。保留 id 串 __default__ 作为内部标记。
+        try:
+            if str(_load_prefs().get("notify_profile_id") or "") == np_id:
+                refs.append({"id": "__default__", "name": "默认参数"})
+        except Exception:  # noqa: BLE001 — 读 prefs 失败不阻断列表接口
+            logger.warning(
+                "question_modal: could not check default notify profile ref",
+                exc_info=True,
+            )
+        return refs
 
     @router.get("/libs")
     async def get_libs() -> dict:
@@ -4818,11 +4866,16 @@ def build_router() -> APIRouter:
         前端两条路径可以共用一个解析函数。
         """
         active = match_schedule()
+        # 与 /effective-config 的 libraries 同构：通知配置必须带 used_by，
+        # 否则「被默认参数引用」在首屏/窄刷新两条路径上都会显示成未引用。
+        np_list = load_notify_profiles()
+        for _np in np_list:
+            _np["used_by"] = _notify_profile_refs(_np["id"])
         return {
             "ok": True,
             "libraries": {
                 "param_sets": load_param_sets(),
-                "notify_profiles": load_notify_profiles(),
+                "notify_profiles": np_list,
                 "schedules": load_schedules(),
             },
             "active_id": (active or {}).get("id") if active else None,
@@ -4951,12 +5004,21 @@ def build_router() -> APIRouter:
             raise HTTPException(
                 status_code=409,
                 detail=(
-                    f"该通知配置正被 {len(refs)} 条时间策略引用（{names}）。"
-                    "请先解除引用，或传 force=true 让这些策略的通知配置被清空。"
+                    f"该通知配置正被 {len(refs)} 处引用（{names}）。"
+                    "请先解除引用，或传 force=true 让这些位置的通知配置被清空。"
                 ),
             )
         touched: list[str] = []
         if refs:
+            # 默认参数引用：force 时清空并回读校验（写盘不能假成功）。
+            if any(r["id"] == "__default__" for r in refs):
+                _save_prefs({"notify_profile_id": ""})
+                if str(_load_prefs().get("notify_profile_id") or ""):
+                    raise HTTPException(
+                        status_code=500,
+                        detail="默认参数的通知方式引用清空失败，请重试",
+                    )
+                touched.append("默认参数")
             scheds = load_schedules()
             for s in scheds:
                 if s.get("notify_profile_id") == id:
